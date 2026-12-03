@@ -7,13 +7,15 @@
   import Toolbar from './lib/components/Toolbar.svelte';
   import FileGrid from './lib/components/FileGrid.svelte';
   import PreviewModal from './lib/components/PreviewModal.svelte';
+  import BuilderView from './lib/builder/BuilderView.svelte';
+  import { builder } from './lib/builder/builder.svelte';
 
   let searchInput = $state<HTMLInputElement>();
   let dragDepth = $state(0);
   let scroller = $state<HTMLDivElement>();
 
   function onkeydown(e: KeyboardEvent) {
-    if (!store.archive || store.selected) return;
+    if (!store.archive || store.selected || builder.open) return;
     const typing = (e.target as HTMLElement).closest('input, textarea, select');
     if ((e.key === '/' && !typing) || (e.key === 'k' && (e.metaKey || e.ctrlKey))) {
       e.preventDefault();
@@ -92,6 +94,10 @@
       </div>
     </div>
   {/if}
+{/if}
+
+{#if builder.open && store.archive}
+  <BuilderView />
 {/if}
 
 {#if store.selected && store.archive}

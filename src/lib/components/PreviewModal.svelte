@@ -7,6 +7,7 @@
   import ModelViewer from './ModelViewer.svelte';
   import ImageViewer from './ImageViewer.svelte';
   import TextViewer from './TextViewer.svelte';
+  import { builder } from '../builder/builder.svelte';
 
   const entry = $derived(store.selected!);
   const archive = $derived(store.archive!);
@@ -168,6 +169,19 @@
             {copied ? 'Copied' : 'Copy path'}
           </button>
         </div>
+        {#if entry.kind === 'model' && canPreview(entry.kind, entry.ext)}
+          <button
+            type="button"
+            onclick={() => {
+              builder.add(archive, entry);
+              builder.open = true;
+              store.closePreview();
+            }}
+            class="mt-2 h-7 w-full rounded-md border border-zinc-700 text-xs text-zinc-200 hover:bg-zinc-800"
+          >
+            {builder.parts.length ? 'Add to builder' : 'Open in builder'}
+          </button>
+        {/if}
       </div>
 
       <dl class="border-b border-zinc-800 p-4">

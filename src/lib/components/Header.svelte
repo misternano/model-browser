@@ -2,6 +2,7 @@
   import { Search, X, PanelLeft } from '@lucide/svelte';
   import { store } from '../store.svelte';
   import { formatBytes } from '../archive';
+  import { builder } from '../builder/builder.svelte';
 
   let { searchInput = $bindable() }: { searchInput?: HTMLInputElement } = $props();
   let fileInput: HTMLInputElement;
@@ -59,6 +60,13 @@
   </label>
 
   <div class="flex shrink-0 items-center gap-1">
+    <button
+      type="button"
+      onclick={() => (builder.open = true)}
+      class="h-7 rounded-md border border-zinc-700 px-2.5 text-xs text-zinc-200 hover:bg-zinc-800"
+    >
+      Builder{builder.parts.length ? ` (${builder.parts.length})` : ''}
+    </button>
     <button
       type="button"
       onclick={() => fileInput.click()}

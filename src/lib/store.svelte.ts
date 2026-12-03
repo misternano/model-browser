@@ -4,6 +4,7 @@ import { fuzzyMatch, prepareQuery } from './fuzzy';
 import { KIND_ORDER, type Kind } from './kinds';
 import { clearThumbnailCache } from './three/thumbnailer';
 import { clearDecodedImages } from './image';
+import { builder } from './builder/builder.svelte';
 
 export type SortKey = 'relevance' | 'name' | 'size' | 'type' | 'date';
 export type ViewMode = 'grid' | 'list';
@@ -194,6 +195,8 @@ class Store {
   }
 
   close() {
+    builder.clear();
+    builder.open = false;
     this.archive?.dispose();
     clearThumbnailCache();
     clearDecodedImages();

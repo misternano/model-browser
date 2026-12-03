@@ -21,6 +21,12 @@ A deliberately plain UI built with Svelte 5, Tailwind CSS v4, Lucide (control ic
 - Handles very large archives (multi-GB, ZIP64): only the zip index is read up front and files are
   extracted on demand; model thumbnails share one offscreen renderer
 - Preview navigation with `←` / `→`, `Esc` to close
+- **Builder** — combine models into one:
+  - Pick a base model, then add other models from the zip as parts attached to it
+  - Attach a part to any bone or node (e.g. a hat on a head bone); it follows the parent's animation
+  - Move / rotate / scale with a gizmo (`W` / `E` / `R`) or exact numbers; snap to the attach point,
+    duplicate, remove
+  - Export the result as a single `.glb` (with the base model's animations)
 
 ## Development
 
