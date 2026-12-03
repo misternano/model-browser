@@ -7,16 +7,16 @@
   const archive = $derived(store.archive!);
 </script>
 
-<header class="flex items-center justify-between gap-4">
+<header class="-mb-1 flex h-12 items-center justify-between gap-4 border-b border-line">
   <span class="brand">model browser</span>
   <button type="button" class="text-btn" onclick={() => store.close()}>Close archive</button>
 </header>
 
 <section class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
   <div class="min-w-0">
-    <p class="eyebrow">Archive</p>
-    <h1 class="title truncate pb-0.5" title={archive.name}>{archive.name}</h1>
-    <p class="meta">{archive.entries.length.toLocaleString()} files · {formatBytes(archive.size)}</p>
+    <p class="eyebrow mb-1">Archive</p>
+    <h1 class="title-lg truncate pb-0.5" title={archive.name}>{archive.name}</h1>
+    <p class="meta mt-1">{archive.entries.length.toLocaleString()} files · {formatBytes(archive.size)}</p>
   </div>
   <div class="flex items-center gap-2">
     <button type="button" class="btn" onclick={() => fileInput.click()}>Open another zip</button>

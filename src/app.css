@@ -131,7 +131,7 @@ select option {
 @layer components {
   /* ---------- page ---------- */
   .page {
-    @apply mx-auto w-full max-w-7xl px-5 sm:px-6;
+    @apply mx-auto w-full max-w-[96rem] px-5 sm:px-6;
   }
   .brand {
     @apply text-sm font-semibold tracking-[-0.02em] text-fg;
@@ -141,6 +141,9 @@ select option {
   }
   .title {
     @apply text-4xl leading-[1.05] font-bold tracking-[-0.04em] text-fg;
+  }
+  .title-lg {
+    @apply text-3xl leading-[1.1] font-bold tracking-[-0.035em] text-fg;
   }
   .title-sm {
     @apply text-2xl leading-tight font-bold tracking-[-0.03em] text-fg;

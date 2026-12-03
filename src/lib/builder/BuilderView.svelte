@@ -55,17 +55,17 @@
 <svelte:window {onkeydown} />
 
 <div class="fixed inset-0 z-40 overflow-y-auto">
-  <div class="page flex h-full min-h-[42rem] flex-col gap-8 py-8 sm:py-12">
-    <header class="flex items-center justify-between gap-4">
+  <div class="page flex h-full min-h-[36rem] flex-col gap-5 pb-5">
+    <header class="-mb-1 flex h-12 items-center justify-between gap-4 border-b border-line">
       <span class="brand">model browser</span>
       <button type="button" class="text-btn" onclick={() => (builder.open = false)} title="Esc">Back to files</button>
     </header>
 
     <section class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div class="min-w-0">
-        <p class="eyebrow">Builder</p>
-        <h1 class="title truncate pb-0.5">{builder.base?.entry.name ?? 'New build'}</h1>
-        <p class="meta truncate">{description}</p>
+        <p class="eyebrow mb-1">Builder</p>
+        <h1 class="title-lg truncate pb-0.5">{builder.base?.entry.name ?? 'New build'}</h1>
+        <p class="meta mt-1 truncate">{description}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <div class="seg seg-sm">
@@ -92,7 +92,7 @@
       <p class="error-box -mt-2">{builder.error}</p>
     {/if}
 
-    <div class="grid min-h-0 flex-1 grid-cols-[16rem_minmax(0,1fr)_16rem] gap-6">
+    <div class="grid min-h-0 flex-1 grid-cols-[17rem_minmax(0,1fr)_17rem] gap-5">
       <aside class="card min-h-0 overflow-y-auto p-3">
         <PartPanel />
       </aside>
@@ -104,7 +104,7 @@
       </aside>
     </div>
 
-    <footer class="-mt-2 text-xs text-faint">
+    <footer class="-mt-1 text-xs text-faint">
       Click a part to select it · drag a model onto a part to attach it to the nearest bone · W/E/R move, rotate, scale · F frames ·
       Delete removes{builder.busy ? ' · Loading…' : ''}
     </footer>

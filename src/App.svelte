@@ -75,7 +75,7 @@
   <DropZone />
 {:else}
   <!-- Hidden (but kept, so scroll and filters survive) while the builder is open -->
-  <div class="page flex flex-col gap-8 py-8 sm:py-12 md:h-full {builder.open ? 'invisible' : ''}" inert={builder.open}>
+  <div class="page flex flex-col gap-5 pb-5 md:h-full {builder.open ? 'invisible' : ''}" inert={builder.open}>
     <Header />
 
     {#if store.error}
@@ -85,11 +85,11 @@
       </div>
     {/if}
 
-    <div class="grid gap-6 md:min-h-0 md:flex-1 md:grid-cols-[14rem_minmax(0,1fr)]">
+    <div class="grid gap-5 md:min-h-0 md:flex-1 md:grid-cols-[15rem_minmax(0,1fr)]">
       <aside class="card hidden min-h-0 overflow-y-auto p-2 md:block">
         <Sidebar />
       </aside>
-      <main class="flex min-h-0 min-w-0 flex-col gap-4">
+      <main class="flex min-h-0 min-w-0 flex-col gap-3">
         <Toolbar bind:searchInput />
         <div bind:this={scroller} class="-m-1 min-h-0 flex-1 p-1 md:overflow-y-auto">
           <FileGrid />
