@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ZoomIn, ZoomOut, Maximize, Scan, LoaderCircle, TriangleAlert, Moon, Sun, Square } from '@lucide/svelte';
   import type { Archive, Entry } from '../archive';
   import { imageUrl } from '../image';
 
@@ -17,7 +16,7 @@
   let x = $state(0);
   let y = $state(0);
   let fitScale = $state(1);
-  let bg = $state<'checker' | 'dark' | 'light'>('checker');
+  let bg = $state<'checker' | 'dark'>('checker');
   let dragging = $state(false);
 
   $effect(() => {
@@ -111,7 +110,7 @@
     return () => ro.disconnect();
   });
 
-  const bgClass = $derived(bg === 'checker' ? 'checkerboard' : bg === 'dark' ? 'bg-zinc-950' : 'checkerboard-light');
+  const bgClass = $derived(bg === 'checker' ? 'checkerboard' : 'bg-zinc-950');
 </script>
 
 <div
@@ -132,7 +131,7 @@
       {onload}
       onerror={() => (status = 'error')}
       draggable="false"
-      class="absolute top-1/2 left-1/2 max-w-none origin-center shadow-2xl shadow-black/50 {scale >= 4 ? 'pixelated' : ''} {status ===
+      class="absolute top-1/2 left-1/2 max-w-none origin-center {scale >= 4 ? 'pixelated' : ''} {status ===
       'ready'
         ? 'opacity-100'
         : 'opacity-0'}"
@@ -142,50 +141,32 @@
   {/if}
 
   {#if status === 'loading'}
-    <div class="absolute inset-0 flex items-center justify-center">
-      <LoaderCircle class="size-6 animate-spin text-zinc-500" />
-    </div>
+    <p class="absolute inset-0 flex items-center justify-center text-sm text-zinc-500">Loading…</p>
   {:else if status === 'error'}
-    <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
-      <TriangleAlert class="size-6 text-amber-400" />
-      <p class="text-sm text-zinc-300">This image couldn't be displayed</p>
-    </div>
+    <p class="absolute inset-0 flex items-center justify-center text-sm text-zinc-400">This image couldn't be displayed.</p>
   {/if}
 
   <div
-    class="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-xl border border-white/10 bg-zinc-950/80 p-1 shadow-xl backdrop-blur-xl"
+    class="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-md border border-zinc-800 bg-zinc-950 p-1"
     onpointerdown={(e) => e.stopPropagation()}
     ondblclick={(e) => e.stopPropagation()}
     role="toolbar"
     tabindex="-1"
   >
-    {#snippet tool(active: boolean, title: string, onclick: () => void, Icon: any)}
+    {#snippet btn(label: string, onclick: () => void, active = false)}
       <button
         type="button"
         {onclick}
-        {title}
-        class="flex size-8 items-center justify-center rounded-lg transition {active
-          ? 'bg-violet-500/20 text-violet-200'
-          : 'text-zinc-400 hover:bg-white/10 hover:text-zinc-100'}"
+        class="h-7 min-w-7 rounded px-2 text-xs tabular-nums {active ? 'bg-zinc-700 text-zinc-100' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'}"
       >
-        <Icon class="size-4" />
+        {label}
       </button>
     {/snippet}
-    {@render tool(false, 'Zoom out', () => zoomAt(1 / 1.25), ZoomOut)}
-    <button
-      type="button"
-      onclick={actual}
-      class="h-8 min-w-14 rounded-lg px-2 text-xs text-zinc-300 tabular-nums transition hover:bg-white/10"
-      title="Actual size"
-    >
-      {Math.round(scale * 100)}%
-    </button>
-    {@render tool(false, 'Zoom in', () => zoomAt(1.25), ZoomIn)}
-    {@render tool(false, 'Fit to screen', fit, Maximize)}
-    {@render tool(false, 'Actual size (1:1)', actual, Scan)}
-    <div class="mx-1 h-5 w-px bg-white/10"></div>
-    {@render tool(bg === 'checker', 'Transparency grid', () => (bg = 'checker'), Square)}
-    {@render tool(bg === 'dark', 'Dark background', () => (bg = 'dark'), Moon)}
-    {@render tool(bg === 'light', 'Light background', () => (bg = 'light'), Sun)}
+    {@render btn('−', () => zoomAt(1 / 1.25))}
+    <span class="w-12 text-center text-xs text-zinc-300 tabular-nums">{Math.round(scale * 100)}%</span>
+    {@render btn('+', () => zoomAt(1.25))}
+    {@render btn('Fit', fit)}
+    {@render btn('1:1', actual)}
+    {@render btn('Transparency grid', () => (bg = bg === 'checker' ? 'dark' : 'checker'), bg === 'checker')}
   </div>
 </div>

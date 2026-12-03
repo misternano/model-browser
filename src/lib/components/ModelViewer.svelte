@@ -3,20 +3,6 @@
   import * as THREE from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-  import {
-    RotateCw,
-    Grid3x3,
-    Shapes,
-    Focus,
-    Camera,
-    Play,
-    Pause,
-    LoaderCircle,
-    TriangleAlert,
-    Sun,
-    Moon,
-    Square,
-  } from '@lucide/svelte';
   import type { Archive, Entry } from '../archive';
   import { computeStats, frameObject, initKTX2, loadModel, type LoadedModel, type ModelStats } from '../three/loadModel';
 
@@ -34,7 +20,7 @@
   let autoRotate = $state(false);
   let wireframe = $state(false);
   let showGrid = $state(true);
-  let bg = $state<'dark' | 'light' | 'checker'>('dark');
+  let bg = $state<'dark' | 'light'>('dark');
   let clips = $state<THREE.AnimationClip[]>([]);
   let clipIndex = $state(0);
   let playing = $state(true);
@@ -237,85 +223,56 @@
     }, 'image/png');
   }
 
-  const bgClass = $derived(
-    bg === 'dark'
-      ? 'bg-[radial-gradient(ellipse_at_center,_#27272a_0%,_#09090b_75%)]'
-      : bg === 'light'
-        ? 'bg-[radial-gradient(ellipse_at_center,_#ffffff_0%,_#d4d4d8_80%)]'
-        : 'checkerboard',
-  );
 </script>
 
-<div bind:this={container} class="relative h-full w-full overflow-hidden {bgClass}">
+<div bind:this={container} class="relative h-full w-full overflow-hidden {bg === 'dark' ? 'bg-zinc-900' : 'bg-zinc-200'}">
   <canvas bind:this={canvas} class="block h-full w-full cursor-grab outline-none active:cursor-grabbing"></canvas>
 
   {#if status === 'loading'}
-    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-      <div class="flex items-center gap-2 rounded-full bg-black/50 px-3.5 py-2 text-xs text-zinc-300 backdrop-blur">
-        <LoaderCircle class="size-3.5 animate-spin" /> Loading model…
-      </div>
-    </div>
+    <p class="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-zinc-500">Loading…</p>
   {:else if status === 'error'}
-    <div class="absolute inset-0 flex items-center justify-center p-8">
-      <div class="max-w-md rounded-2xl border border-red-500/20 bg-zinc-950/90 p-5 text-center backdrop-blur">
-        <TriangleAlert class="mx-auto mb-2 size-6 text-red-400" />
-        <p class="font-medium text-zinc-100">Couldn't load this model</p>
-        <p class="mt-1 text-xs break-words text-zinc-500">{error}</p>
-      </div>
+    <div class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center text-sm">
+      <p class="text-zinc-200">Couldn't load this model.</p>
+      <p class="mt-1 max-w-md text-xs break-words text-zinc-500">{error}</p>
     </div>
   {/if}
 
-  <!-- Controls -->
-  <div class="absolute bottom-4 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
+  {#snippet toggle(label: string, active: boolean, onclick: () => void)}
+    <button
+      type="button"
+      {onclick}
+      class="h-7 rounded px-2 text-xs {active ? 'bg-zinc-700 text-zinc-100' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'}"
+    >
+      {label}
+    </button>
+  {/snippet}
+
+  <div class="absolute right-0 bottom-3 left-0 flex flex-col items-center gap-2 px-3">
     {#if clips.length}
-      <div class="flex max-w-[min(640px,90vw)] items-center gap-2 rounded-xl border border-white/10 bg-zinc-950/80 p-1.5 shadow-xl backdrop-blur-xl">
-        <button
-          type="button"
-          onclick={() => (playing = !playing)}
-          class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/15"
-          title={playing ? 'Pause' : 'Play'}
-        >
-          {#if playing}<Pause class="size-3.5" />{:else}<Play class="size-3.5" />{/if}
-        </button>
+      <div class="flex max-w-full items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950 p-1">
+        {@render toggle(playing ? 'Pause' : 'Play', false, () => (playing = !playing))}
         <select
           value={clipIndex}
           onchange={(e) => playClip(+e.currentTarget.value)}
-          class="h-7 max-w-[220px] min-w-0 cursor-pointer truncate rounded-lg border border-white/10 bg-zinc-900 px-2 text-xs text-zinc-200 outline-none"
+          class="h-7 max-w-[200px] min-w-0 truncate rounded border border-zinc-800 bg-zinc-900 px-1.5 text-xs text-zinc-200 outline-none"
         >
           {#each clips as clip, i (i)}
             <option value={i}>{clip.name || `Animation ${i + 1}`}</option>
           {/each}
         </select>
-        <div class="h-1 w-28 overflow-hidden rounded-full bg-white/10">
-          <div class="h-full rounded-full bg-violet-400" style="width: {progress * 100}%"></div>
+        <div class="h-1 w-24 bg-zinc-800">
+          <div class="h-full bg-zinc-400" style="width: {progress * 100}%"></div>
         </div>
-        <span class="pr-1.5 text-[11px] text-zinc-500 tabular-nums">{clips[clipIndex]?.duration.toFixed(1)}s</span>
+        <span class="pr-1 text-xs text-zinc-500 tabular-nums">{clips[clipIndex]?.duration.toFixed(1)}s</span>
       </div>
     {/if}
-
-    <div class="flex items-center gap-0.5 rounded-xl border border-white/10 bg-zinc-950/80 p-1 shadow-xl backdrop-blur-xl">
-      {#snippet tool(active: boolean, title: string, onclick: () => void, Icon: any)}
-        <button
-          type="button"
-          {onclick}
-          {title}
-          class="flex size-8 items-center justify-center rounded-lg transition {active
-            ? 'bg-violet-500/20 text-violet-200'
-            : 'text-zinc-400 hover:bg-white/10 hover:text-zinc-100'}"
-        >
-          <Icon class="size-4" />
-        </button>
-      {/snippet}
-      {@render tool(autoRotate, 'Auto-rotate', () => (autoRotate = !autoRotate), RotateCw)}
-      {@render tool(wireframe, 'Wireframe', () => (wireframe = !wireframe), Shapes)}
-      {@render tool(showGrid, 'Grid', () => (showGrid = !showGrid), Grid3x3)}
-      <div class="mx-1 h-5 w-px bg-white/10"></div>
-      {@render tool(bg === 'dark', 'Dark background', () => (bg = 'dark'), Moon)}
-      {@render tool(bg === 'light', 'Light background', () => (bg = 'light'), Sun)}
-      {@render tool(bg === 'checker', 'Transparent background', () => (bg = 'checker'), Square)}
-      <div class="mx-1 h-5 w-px bg-white/10"></div>
-      {@render tool(false, 'Reset view', resetView, Focus)}
-      {@render tool(false, 'Save screenshot', screenshot, Camera)}
+    <div class="flex flex-wrap items-center justify-center gap-0.5 rounded-md border border-zinc-800 bg-zinc-950 p-1">
+      {@render toggle('Rotate', autoRotate, () => (autoRotate = !autoRotate))}
+      {@render toggle('Wireframe', wireframe, () => (wireframe = !wireframe))}
+      {@render toggle('Grid', showGrid, () => (showGrid = !showGrid))}
+      {@render toggle('Light background', bg === 'light', () => (bg = bg === 'light' ? 'dark' : 'light'))}
+      {@render toggle('Reset view', false, resetView)}
+      {@render toggle('Screenshot', false, screenshot)}
     </div>
   </div>
 </div>

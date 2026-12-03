@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { FileArchive, TriangleAlert, X } from '@lucide/svelte';
-  import { fade } from 'svelte/transition';
+  import { X } from '@lucide/svelte';
   import { store } from './lib/store.svelte';
   import DropZone from './lib/components/DropZone.svelte';
   import Header from './lib/components/Header.svelte';
@@ -68,10 +67,9 @@
       <main class="flex min-w-0 flex-1 flex-col">
         <Toolbar />
         {#if store.error}
-          <div class="mx-4 mt-3 flex items-center gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
-            <TriangleAlert class="size-4 shrink-0 text-red-400" />
+          <div class="mx-4 mt-3 flex items-center gap-2 rounded-md border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">
             <span class="flex-1">{store.error}</span>
-            <button type="button" onclick={() => (store.error = null)} class="text-red-300 hover:text-white"><X class="size-4" /></button>
+            <button type="button" onclick={() => (store.error = null)} class="text-red-400 hover:text-red-200" title="Dismiss"><X class="size-4" /></button>
           </div>
         {/if}
         <div bind:this={scroller} class="relative min-h-0 flex-1 overflow-y-auto">
@@ -82,19 +80,15 @@
   </div>
 
   {#if store.loading}
-    <div class="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm" transition:fade={{ duration: 100 }}>
-      <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-zinc-900 px-5 py-4 text-sm text-zinc-200 shadow-2xl">
-        <span class="size-4 animate-spin rounded-full border-2 border-violet-400 border-t-transparent"></span>
-        Reading {store.loading}…
-      </div>
+    <div class="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-950/80">
+      <p class="text-sm text-zinc-300">Reading {store.loading}…</p>
     </div>
   {/if}
 
   {#if dragDepth > 0}
-    <div class="pointer-events-none fixed inset-0 z-[70] p-4" transition:fade={{ duration: 100 }}>
-      <div class="flex h-full w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-violet-400 bg-zinc-950/85 backdrop-blur-sm">
-        <FileArchive class="mb-3 size-10 text-violet-300" />
-        <p class="text-lg font-medium text-white">Drop to open a new archive</p>
+    <div class="pointer-events-none fixed inset-0 z-[70] p-3">
+      <div class="flex h-full w-full items-center justify-center rounded-lg border border-dashed border-zinc-500 bg-zinc-950/90">
+        <p class="text-sm text-zinc-200">Drop to open this zip</p>
       </div>
     </div>
   {/if}

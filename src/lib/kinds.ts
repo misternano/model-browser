@@ -1,6 +1,3 @@
-import type { Component } from 'svelte';
-import { Box, Image, Music, Film, FileText, File } from '@lucide/svelte';
-
 export type Kind = 'model' | 'image' | 'audio' | 'video' | 'text' | 'other';
 
 export const KIND_ORDER: Kind[] = ['model', 'image', 'audio', 'video', 'text', 'other'];
@@ -8,69 +5,15 @@ export const KIND_ORDER: Kind[] = ['model', 'image', 'audio', 'video', 'text', '
 export interface KindMeta {
   label: string;
   plural: string;
-  icon: Component<any>;
-  /** Tailwind classes for accents */
-  text: string;
-  bg: string;
-  ring: string;
-  dot: string;
 }
 
 export const KIND_META: Record<Kind, KindMeta> = {
-  model: {
-    label: 'Model',
-    plural: 'Models',
-    icon: Box,
-    text: 'text-violet-300',
-    bg: 'bg-violet-500/15',
-    ring: 'ring-violet-500/40',
-    dot: 'bg-violet-400',
-  },
-  image: {
-    label: 'Image',
-    plural: 'Images',
-    icon: Image,
-    text: 'text-sky-300',
-    bg: 'bg-sky-500/15',
-    ring: 'ring-sky-500/40',
-    dot: 'bg-sky-400',
-  },
-  audio: {
-    label: 'Audio',
-    plural: 'Audio',
-    icon: Music,
-    text: 'text-amber-300',
-    bg: 'bg-amber-500/15',
-    ring: 'ring-amber-500/40',
-    dot: 'bg-amber-400',
-  },
-  video: {
-    label: 'Video',
-    plural: 'Video',
-    icon: Film,
-    text: 'text-rose-300',
-    bg: 'bg-rose-500/15',
-    ring: 'ring-rose-500/40',
-    dot: 'bg-rose-400',
-  },
-  text: {
-    label: 'Text',
-    plural: 'Text',
-    icon: FileText,
-    text: 'text-emerald-300',
-    bg: 'bg-emerald-500/15',
-    ring: 'ring-emerald-500/40',
-    dot: 'bg-emerald-400',
-  },
-  other: {
-    label: 'Other',
-    plural: 'Other',
-    icon: File,
-    text: 'text-zinc-300',
-    bg: 'bg-zinc-500/15',
-    ring: 'ring-zinc-500/40',
-    dot: 'bg-zinc-400',
-  },
+  model: { label: 'Model', plural: 'Models' },
+  image: { label: 'Image', plural: 'Images' },
+  audio: { label: 'Audio', plural: 'Audio' },
+  video: { label: 'Video', plural: 'Video' },
+  text: { label: 'Text', plural: 'Text' },
+  other: { label: 'Other', plural: 'Other' },
 };
 
 /** Model formats we can render with three.js */

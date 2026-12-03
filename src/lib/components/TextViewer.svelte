@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { LoaderCircle, WrapText } from '@lucide/svelte';
   import type { Archive, Entry } from '../archive';
 
   let { archive, entry }: { archive: Archive; entry: Entry } = $props();
@@ -33,32 +32,29 @@
   const lines = $derived(text?.split('\n') ?? []);
 </script>
 
-<div class="relative h-full w-full overflow-auto bg-zinc-950">
+<div class="relative h-full w-full overflow-auto">
   {#if text === null}
-    <div class="flex h-full items-center justify-center"><LoaderCircle class="size-6 animate-spin text-zinc-500" /></div>
+    <p class="p-5 text-sm text-zinc-500">Loading…</p>
   {:else}
     <button
       type="button"
       onclick={() => (wrap = !wrap)}
-      class="sticky top-3 left-full z-10 mr-3 flex size-8 items-center justify-center rounded-lg border border-white/10 bg-zinc-900/90 backdrop-blur transition {wrap
-        ? 'text-violet-300'
-        : 'text-zinc-500 hover:text-zinc-200'}"
-      title="Toggle line wrap"
+      class="sticky top-2 left-full z-10 mr-2 h-7 rounded border border-zinc-800 bg-zinc-950 px-2 text-xs {wrap ? 'text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'}"
     >
-      <WrapText class="size-4" />
+      Wrap
     </button>
-    <table class="-mt-8 w-full font-mono text-[12.5px] leading-relaxed">
+    <table class="-mt-7 w-full font-mono text-xs leading-relaxed">
       <tbody>
         {#each lines as line, i (i)}
-          <tr class="hover:bg-white/[0.02]">
-            <td class="w-px py-0 pr-4 pl-5 text-right align-top text-zinc-600 select-none">{i + 1}</td>
+          <tr>
+            <td class="w-px py-0 pr-4 pl-4 text-right align-top text-zinc-600 select-none">{i + 1}</td>
             <td class="py-0 pr-6 text-zinc-300 {wrap ? 'break-all whitespace-pre-wrap' : 'whitespace-pre'}">{line || ' '}</td>
           </tr>
         {/each}
       </tbody>
     </table>
     {#if truncated}
-      <p class="px-5 py-4 text-xs text-zinc-500">File truncated — showing the first 512 KB.</p>
+      <p class="px-4 py-3 text-xs text-zinc-500">Showing the first 512 KB.</p>
     {/if}
   {/if}
 </div>
