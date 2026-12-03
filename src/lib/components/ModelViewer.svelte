@@ -225,7 +225,7 @@
 
 </script>
 
-<div bind:this={container} class="relative h-full w-full overflow-hidden {bg === 'dark' ? 'bg-zinc-900' : 'bg-zinc-200'}">
+<div bind:this={container} class="relative h-full w-full overflow-hidden {bg === 'dark' ? 'bg-zinc-950' : 'bg-zinc-200'}">
   <canvas bind:this={canvas} class="block h-full w-full cursor-grab outline-none active:cursor-grabbing"></canvas>
 
   {#if status === 'loading'}
@@ -241,20 +241,20 @@
     <button
       type="button"
       {onclick}
-      class="h-7 rounded px-2 text-xs {active ? 'bg-zinc-700 text-zinc-100' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'}"
+      class="seg-btn {active ? 'seg-on' : ''}"
     >
       {label}
     </button>
   {/snippet}
 
-  <div class="absolute right-0 bottom-3 left-0 flex flex-col items-center gap-2 px-3">
+  <div class="absolute right-0 bottom-4 left-0 flex flex-col items-center gap-2 px-3">
     {#if clips.length}
-      <div class="flex max-w-full items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950 p-1">
+      <div class="overlay-bar max-w-full gap-2 pr-2">
         {@render toggle(playing ? 'Pause' : 'Play', false, () => (playing = !playing))}
         <select
           value={clipIndex}
           onchange={(e) => playClip(+e.currentTarget.value)}
-          class="h-7 max-w-[200px] min-w-0 truncate rounded border border-zinc-800 bg-zinc-900 px-1.5 text-xs text-zinc-200 outline-none"
+          class="field field-sm max-w-[200px] min-w-0 truncate"
         >
           {#each clips as clip, i (i)}
             <option value={i}>{clip.name || `Animation ${i + 1}`}</option>
@@ -263,10 +263,10 @@
         <div class="h-1 w-24 bg-zinc-800">
           <div class="h-full bg-zinc-400" style="width: {progress * 100}%"></div>
         </div>
-        <span class="pr-1 text-xs text-zinc-500 tabular-nums">{clips[clipIndex]?.duration.toFixed(1)}s</span>
+        <span class="label tabular-nums">{clips[clipIndex]?.duration.toFixed(1)}s</span>
       </div>
     {/if}
-    <div class="flex flex-wrap items-center justify-center gap-0.5 rounded-md border border-zinc-800 bg-zinc-950 p-1">
+    <div class="overlay-bar">
       {@render toggle('Rotate', autoRotate, () => (autoRotate = !autoRotate))}
       {@render toggle('Wireframe', wireframe, () => (wireframe = !wireframe))}
       {@render toggle('Grid', showGrid, () => (showGrid = !showGrid))}

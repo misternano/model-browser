@@ -16,7 +16,6 @@ interface Prefs {
   thumbSize: number;
   sortKey: SortKey;
   sortDir: 1 | -1;
-  sidebar: boolean;
 }
 
 function loadPrefs(): Partial<Prefs> {
@@ -44,7 +43,6 @@ class Store {
   thumbSize = $state(176);
   sortKey = $state<SortKey>('relevance');
   sortDir = $state<1 | -1>(1);
-  sidebar = $state(true);
 
   selectedId = $state<number | null>(null);
 
@@ -54,7 +52,6 @@ class Store {
     if (p.thumbSize) this.thumbSize = p.thumbSize;
     if (p.sortKey) this.sortKey = p.sortKey;
     if (p.sortDir) this.sortDir = p.sortDir;
-    if (typeof p.sidebar === 'boolean') this.sidebar = p.sidebar;
 
     $effect.root(() => {
       $effect(() => {
@@ -63,7 +60,6 @@ class Store {
           thumbSize: this.thumbSize,
           sortKey: this.sortKey,
           sortDir: this.sortDir,
-          sidebar: this.sidebar,
         };
         localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
       });

@@ -45,3 +45,69 @@ body {
 .pixelated {
   image-rendering: pixelated;
 }
+
+/*
+ * Shared look, taken from the file-drop page: a centered column, a plain
+ * title with a grey description, dashed boxes for anything you can drop
+ * onto, and thin zinc borders that lighten on hover.
+ */
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-7xl px-6;
+  }
+  .page-title {
+    @apply text-xl font-semibold text-zinc-100;
+  }
+  .page-desc {
+    @apply text-sm text-zinc-400;
+  }
+  .label {
+    @apply text-xs text-zinc-500;
+  }
+  .note {
+    @apply text-xs leading-relaxed text-zinc-500;
+  }
+  .drop-box {
+    @apply rounded-lg border border-dashed border-zinc-700 text-sm transition-colors;
+  }
+  .drop-box-active {
+    @apply border-zinc-400 bg-zinc-900;
+  }
+  .panel {
+    @apply rounded-lg border border-zinc-800;
+  }
+  .btn {
+    @apply inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 text-sm whitespace-nowrap text-zinc-200 transition-colors hover:border-zinc-500 disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-sm {
+    @apply h-7 px-2.5 text-xs;
+  }
+  .btn-quiet {
+    @apply inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-sm whitespace-nowrap text-zinc-400 transition-colors hover:text-zinc-100 disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-icon {
+    @apply inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:text-zinc-100;
+  }
+  .field {
+    @apply h-8 rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-colors hover:border-zinc-500 focus:border-zinc-400;
+  }
+  .field-sm {
+    @apply h-7 px-2 text-xs;
+  }
+  .seg {
+    @apply inline-flex shrink-0 items-center rounded-lg border border-zinc-700 p-0.5;
+  }
+  .seg-btn {
+    @apply inline-flex h-7 items-center justify-center rounded-md px-2.5 text-sm text-zinc-400 transition-colors hover:text-zinc-100;
+  }
+  .seg-on {
+    @apply bg-zinc-800 text-zinc-100;
+  }
+  .error-box {
+    @apply rounded-md border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300;
+  }
+  /* Floating toolbars over a 3D/image viewer */
+  .overlay-bar {
+    @apply flex flex-wrap items-center justify-center gap-0.5 rounded-lg border border-zinc-700 bg-zinc-950 p-0.5;
+  }
+}

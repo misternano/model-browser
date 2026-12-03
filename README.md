@@ -24,6 +24,8 @@ A deliberately plain UI built with Svelte 5, Tailwind CSS v4, Lucide (control ic
 - **Builder** — combine models into one:
   - Pick a base model, then add other models from the zip as parts attached to it
   - Attach a part to any bone or node (e.g. a hat on a head bone); it follows the parent's animation
+  - Drag models in: from the file grid onto the "add to builder" box, or from the builder's list onto a
+    part in the viewport (attaches to the nearest bone at that spot) or onto a row in the parts list
   - Move / rotate / scale with a gizmo (`W` / `E` / `R`) or exact numbers; snap to the attach point,
     duplicate, remove
   - Export the result as a single `.glb` (with the base model's animations)

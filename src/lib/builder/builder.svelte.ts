@@ -98,9 +98,11 @@ class Builder {
 
   /**
    * Add a model. The first one becomes the base; later ones attach to
-   * `parentId` (defaults to the base).
+   * `parentId` (defaults to the base). With `at`, the part is dropped at that
+   * world-space point and attached to the parent's nearest bone/node, upright
+   * and at its native scale.
    */
-  async add(archive: Archive, entry: Entry, parentId: number | null = this.base?.id ?? null) {
+  async add(archive: Archive, entry: Entry, parentId: number | null = this.base?.id ?? null, at?: THREE.Vector3) {
     this.busy++;
     this.error = null;
     try {
@@ -114,7 +116,14 @@ class Builder {
       // The first part is the base; later parts attach to the given part, or the base.
       const parentPart = this.base ? (this.part(parentId) ?? this.base) : null;
       parentId = parentPart?.id ?? null;
-      (parentPart?.wrapper ?? this.root).add(wrapper);
+      if (parentPart && at) {
+        const holder = this.nearestNode(parentPart, at);
+        // Place in world space (root is untransformed), then re-parent keeping that placement
+        this.root.add(wrapper);
+        wrapper.position.copy(at);
+        this.root.updateMatrixWorld(true);
+        holder.attach(wrapper);
+      } else (parentPart?.wrapper ?? this.root).add(wrapper);
 
       let mixer: THREE.AnimationMixer | null = null;
       if (model.animations.length) {
@@ -202,6 +211,26 @@ class Builder {
     };
     walk(part.model.object, 0);
     return out;
+  }
+
+  /** The part's bone (or, without bones, named node) closest to a world-space point */
+  nearestNode(part: Part, point: THREE.Vector3): THREE.Object3D {
+    const nodes = this.nodesOf(part);
+    const candidates = nodes.some((n) => n.isBone) ? nodes.filter((n) => n.isBone) : nodes;
+    this.root.updateMatrixWorld(true);
+    let best: THREE.Object3D = part.wrapper;
+    let bestDist = Infinity;
+    const p = new THREE.Vector3();
+    for (const n of candidates) {
+      const obj = part.wrapper.getObjectByProperty('uuid', n.uuid);
+      if (!obj) continue;
+      const d = obj.getWorldPosition(p).distanceToSquared(point);
+      if (d < bestDist) {
+        bestDist = d;
+        best = obj;
+      }
+    }
+    return best;
   }
 
   /** The node uuid a part is attached to (null = the parent part's root) */

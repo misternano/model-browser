@@ -11,7 +11,7 @@
   {@const open = store.expanded.has(child.path)}
   {@const active = store.folder === child.path}
   <div
-    class="flex h-7 items-center rounded pr-2 text-sm {active ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'}"
+    class="flex h-8 items-center rounded-lg pr-2 text-sm transition-colors {active ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-100'}"
     style="padding-left: {depth * 12}px"
   >
     <button
@@ -29,7 +29,7 @@
       title={child.path}
     >
       <span class="truncate">{child.name}</span>
-      <span class="ml-auto shrink-0 pl-2 text-xs text-zinc-500 tabular-nums">{child.totalCount}</span>
+      <span class="label ml-auto shrink-0 pl-2 tabular-nums">{child.totalCount}</span>
     </button>
   </div>
   {#if open && child.children.length}

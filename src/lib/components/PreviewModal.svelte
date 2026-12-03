@@ -75,12 +75,6 @@
 
 <svelte:window {onkeydown} />
 
-{#snippet iconButton(title: string, onclick: () => void, Icon: any)}
-  <button type="button" {onclick} {title} class="flex size-7 items-center justify-center rounded text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
-    <Icon class="size-4" />
-  </button>
-{/snippet}
-
 {#snippet row(label: string, value: string | number)}
   <div class="flex justify-between gap-4 py-1 text-sm">
     <dt class="text-zinc-500">{label}</dt>
@@ -88,26 +82,60 @@
   </div>
 {/snippet}
 
-<div class="fixed inset-0 z-50 flex bg-black/70 p-2 sm:p-4">
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/90 p-4 sm:p-6">
   <button type="button" class="absolute inset-0 cursor-default" onclick={() => store.closePreview()} aria-label="Close preview"></button>
 
-  <div class="relative flex flex-1 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950">
-    <div class="flex min-w-0 flex-1 flex-col">
-      <div class="flex h-10 shrink-0 items-center gap-2 border-b border-zinc-800 pr-2 pl-4">
-        <p class="min-w-0 flex-1 truncate text-sm text-zinc-100">{entry.name}</p>
-        <span class="text-xs text-zinc-500 tabular-nums">{index + 1} / {store.results.length}</span>
-        {@render iconButton('Previous (←)', () => store.step(-1), ChevronLeft)}
-        {@render iconButton('Next (→)', () => store.step(1), ChevronRight)}
-        {@render iconButton('Close (Esc)', () => store.closePreview(), X)}
+  <div class="relative flex h-full max-h-[60rem] w-full max-w-7xl flex-col rounded-lg border border-zinc-800 bg-zinc-950">
+    <div class="flex flex-wrap items-end justify-between gap-4 px-6 pt-6">
+      <div class="min-w-0">
+        <h2 class="page-title truncate">{entry.name}</h2>
+        <p class="page-desc mt-1 truncate">
+          {#if entry.dir}
+            <button
+              type="button"
+              class="hover:text-zinc-100"
+              title="Show this folder"
+              onclick={() => {
+                store.selectFolder(entry.dir);
+                store.closePreview();
+              }}>{entry.dir}</button
+            > ·
+          {/if}
+          {KIND_META[entry.kind].label}{entry.ext ? ` (.${entry.ext})` : ''} · {formatBytes(entry.size)}
+        </p>
       </div>
+      <div class="flex items-center gap-2">
+        {#if entry.kind === 'model' && canPreview(entry.kind, entry.ext)}
+          <button
+            type="button"
+            class="btn"
+            onclick={() => {
+              builder.add(archive, entry);
+              builder.open = true;
+              store.closePreview();
+            }}
+          >
+            {builder.parts.length ? 'Add to builder' : 'Open in builder'}
+          </button>
+        {/if}
+        <button type="button" onclick={download} class="btn">Download</button>
+        <button type="button" onclick={copyPath} class="btn">{copied ? 'Copied' : 'Copy path'}</button>
+        <span class="label ml-2 tabular-nums">{index + 1} / {store.results.length}</span>
+        <button type="button" class="btn-icon" title="Previous (←)" onclick={() => store.step(-1)}><ChevronLeft class="size-4" /></button>
+        <button type="button" class="btn-icon" title="Next (→)" onclick={() => store.step(1)}><ChevronRight class="size-4" /></button>
+        <button type="button" class="btn-icon" title="Close (Esc)" onclick={() => store.closePreview()}><X class="size-4" /></button>
+      </div>
+    </div>
 
-      <div class="relative min-h-0 flex-1">
+    <div class="flex min-h-0 flex-1 gap-6 p-6">
+      <div class="panel relative min-w-0 flex-1 overflow-hidden">
         {#if !canPreview(entry.kind, entry.ext)}
-          <div class="flex h-full flex-col items-center justify-center gap-3 text-sm text-zinc-500">
-            No preview for {entry.ext ? `.${entry.ext}` : 'this'} files.
-            <button type="button" onclick={download} class="rounded-md border border-zinc-700 px-3 py-1.5 text-zinc-200 hover:bg-zinc-800">
-              Download
-            </button>
+          <div class="flex h-full items-center justify-center p-6">
+            <div class="drop-box w-full max-w-xl px-6 py-12 text-center">
+              <span class="text-zinc-200">No preview for {entry.ext ? `.${entry.ext}` : 'this'} files</span>
+              <span class="text-zinc-500"> · </span>
+              <button type="button" onclick={download} class="text-zinc-400 hover:text-zinc-100">download it</button>
+            </div>
           </div>
         {:else if entry.kind === 'model'}
           <ModelViewer
@@ -143,77 +171,49 @@
           </div>
         {/if}
       </div>
+
+      <aside class="hidden w-64 shrink-0 space-y-6 overflow-y-auto lg:block">
+        <section>
+          <h3 class="label mb-1">File</h3>
+          <dl>
+            {@render row('Modified', entry.date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }))}
+            {@render row('Bytes', fmt(entry.size))}
+            {#if dims}{@render row('Dimensions', `${dims.width} × ${dims.height}`)}{/if}
+          </dl>
+        </section>
+
+        {#if entry.kind === 'model' && stats}
+          <section>
+            <h3 class="label mb-1">Geometry</h3>
+            <dl>
+              {@render row('Triangles', fmt(stats.triangles))}
+              {@render row('Vertices', fmt(stats.vertices))}
+              {@render row('Meshes', fmt(stats.meshes))}
+              {@render row('Materials', fmt(stats.materials))}
+              {@render row('Textures', fmt(stats.textures))}
+              {#if stats.bones}{@render row('Bones', fmt(stats.bones))}{/if}
+              {@render row('Animations', fmt(clipCount))}
+              {@render row('Bounds', `${fmtDim(stats.size.x)} × ${fmtDim(stats.size.y)} × ${fmtDim(stats.size.z)}`)}
+            </dl>
+          </section>
+        {/if}
+
+        {#if siblings.length}
+          <section>
+            <h3 class="label mb-1">Related files</h3>
+            {#each siblings as s (s.id)}
+              <button
+                type="button"
+                onclick={() => store.openPreview(s)}
+                class="block w-full truncate py-1 text-left text-sm text-zinc-400 hover:text-zinc-100"
+                title={s.path}
+              >
+                {s.name}
+              </button>
+            {/each}
+          </section>
+        {/if}
+      </aside>
     </div>
-
-    <aside class="hidden w-72 shrink-0 flex-col overflow-y-auto border-l border-zinc-800 lg:flex">
-      <div class="border-b border-zinc-800 p-4">
-        <h2 class="text-sm font-medium break-words text-zinc-100">{entry.name}</h2>
-        {#if entry.dir}
-          <button
-            type="button"
-            onclick={() => {
-              store.selectFolder(entry.dir);
-              store.closePreview();
-            }}
-            class="mt-1 text-left text-xs break-all text-zinc-500 hover:text-zinc-200"
-            title="Show this folder"
-          >
-            {entry.dir}
-          </button>
-        {/if}
-        <div class="mt-3 flex gap-2">
-          <button type="button" onclick={download} class="h-7 flex-1 rounded-md bg-zinc-100 text-xs font-medium text-zinc-900 hover:bg-white">
-            Download
-          </button>
-          <button type="button" onclick={copyPath} class="h-7 flex-1 rounded-md border border-zinc-700 text-xs text-zinc-200 hover:bg-zinc-800">
-            {copied ? 'Copied' : 'Copy path'}
-          </button>
-        </div>
-        {#if entry.kind === 'model' && canPreview(entry.kind, entry.ext)}
-          <button
-            type="button"
-            onclick={() => {
-              builder.add(archive, entry);
-              builder.open = true;
-              store.closePreview();
-            }}
-            class="mt-2 h-7 w-full rounded-md border border-zinc-700 text-xs text-zinc-200 hover:bg-zinc-800"
-          >
-            {builder.parts.length ? 'Add to builder' : 'Open in builder'}
-          </button>
-        {/if}
-      </div>
-
-      <dl class="border-b border-zinc-800 p-4">
-        {@render row('Type', `${KIND_META[entry.kind].label}${entry.ext ? ` (.${entry.ext})` : ''}`)}
-        {@render row('Size', formatBytes(entry.size))}
-        {@render row('Modified', entry.date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }))}
-        {#if dims}{@render row('Dimensions', `${dims.width} × ${dims.height}`)}{/if}
-      </dl>
-
-      {#if entry.kind === 'model' && stats}
-        <dl class="border-b border-zinc-800 p-4">
-          {@render row('Triangles', fmt(stats.triangles))}
-          {@render row('Vertices', fmt(stats.vertices))}
-          {@render row('Meshes', fmt(stats.meshes))}
-          {@render row('Materials', fmt(stats.materials))}
-          {@render row('Textures', fmt(stats.textures))}
-          {#if stats.bones}{@render row('Bones', fmt(stats.bones))}{/if}
-          {@render row('Animations', fmt(clipCount))}
-          {@render row('Bounds', `${fmtDim(stats.size.x)} × ${fmtDim(stats.size.y)} × ${fmtDim(stats.size.z)}`)}
-        </dl>
-      {/if}
-
-      {#if siblings.length}
-        <div class="p-4">
-          <h3 class="mb-1 text-xs font-medium text-zinc-500">Related files</h3>
-          {#each siblings as s (s.id)}
-            <button type="button" onclick={() => store.openPreview(s)} class="block w-full truncate py-0.5 text-left text-sm text-zinc-300 hover:text-zinc-100" title={s.path}>
-              {s.name}
-            </button>
-          {/each}
-        </div>
-      {/if}
-    </aside>
   </div>
 </div>

@@ -6,6 +6,8 @@
   import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   import { frameObject, initKTX2 } from '../three/loadModel';
   import { builder } from './builder.svelte';
+  import { store } from '../store.svelte';
+  import { drag, droppedEntryId, endEntryDrag, isEntryDrag } from '../dnd.svelte';
 
   let container: HTMLDivElement;
   let canvas: HTMLCanvasElement;
@@ -26,7 +28,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor(0x18181b);
+    renderer.setClearColor(0x09090b);
     initKTX2(renderer);
 
     scene = new THREE.Scene();
@@ -148,6 +150,43 @@
     gizmo.size = 0.9;
   }
 
+  function pickPart(clientX: number, clientY: number): { partId: number; point: THREE.Vector3 } | null {
+    const rect = canvas.getBoundingClientRect();
+    const pointer = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(pointer, camera);
+    const hit = ray.intersectObject(builder.root, true).find((h) => h.object.visible);
+    let obj: THREE.Object3D | null = hit?.object ?? null;
+    while (obj && !obj.userData.partId) obj = obj.parent;
+    return obj && hit ? { partId: obj.userData.partId, point: hit.point.clone() } : null;
+  }
+
+  // Dropping a model: onto a part attaches it at that spot (nearest bone);
+  // anywhere else adds it to the base (or makes it the base).
+  let dropOver = $state(false);
+  function ondragover(e: DragEvent) {
+    if (!isEntryDrag(e)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    dropOver = true;
+  }
+  function ondrop(e: DragEvent) {
+    if (!isEntryDrag(e)) return;
+    e.preventDefault();
+    dropOver = false;
+    const id = droppedEntryId(e);
+    endEntryDrag();
+    const archive = store.archive;
+    const entry = id === null ? null : archive?.entries[id];
+    if (!archive || !entry) return;
+    const target = pickPart(e.clientX, e.clientY);
+    if (target) builder.add(archive, entry, target.partId, target.point);
+    else builder.add(archive, entry);
+  }
+
   // Click (without dragging) to select a part
   let down = { x: 0, y: 0 };
   function onpointerdown(e: PointerEvent) {
@@ -156,26 +195,34 @@
   function onpointerup(e: PointerEvent) {
     if (e.button !== 0 || gizmo.dragging) return;
     if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
-    const rect = canvas.getBoundingClientRect();
-    const pointer = new THREE.Vector2(
-      ((e.clientX - rect.left) / rect.width) * 2 - 1,
-      -((e.clientY - rect.top) / rect.height) * 2 + 1,
-    );
-    const ray = new THREE.Raycaster();
-    ray.setFromCamera(pointer, camera);
-    const hit = ray.intersectObject(builder.root, true).find((h) => h.object.visible);
-    let obj: THREE.Object3D | null = hit?.object ?? null;
-    while (obj && !obj.userData.partId) obj = obj.parent;
     // Clicking empty space keeps the selection; it's easy to lose otherwise.
-    if (obj) builder.selectedId = obj.userData.partId;
+    const target = pickPart(e.clientX, e.clientY);
+    if (target) builder.selectedId = target.partId;
   }
 </script>
 
-<div bind:this={container} class="relative h-full w-full overflow-hidden">
+<div
+  bind:this={container}
+  role="application"
+  aria-label="Builder viewport"
+  {ondragover}
+  ondragleave={() => (dropOver = false)}
+  {ondrop}
+  class="relative h-full w-full overflow-hidden rounded-lg border {builder.parts.length
+    ? dropOver
+      ? 'border-dashed border-zinc-400'
+      : drag.entry
+        ? 'border-dashed border-zinc-700'
+        : 'border-zinc-800'
+    : 'border-transparent'}"
+>
   <canvas bind:this={canvas} class="block h-full w-full outline-none" {onpointerdown} {onpointerup}></canvas>
   {#if !builder.parts.length}
-    <p class="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-zinc-500">
-      Pick a base model from the list on the right.
-    </p>
+    <div class="drop-box absolute inset-0 flex items-center justify-center px-6 text-center {dropOver ? 'drop-box-active' : ''}">
+      <span>
+        <span class="text-zinc-200">Drop a model here</span>
+        <span class="text-zinc-500"> or pick one from the list to use as the base</span>
+      </span>
+    </div>
   {/if}
 </div>

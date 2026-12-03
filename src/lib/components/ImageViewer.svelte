@@ -147,7 +147,7 @@
   {/if}
 
   <div
-    class="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-md border border-zinc-800 bg-zinc-950 p-1"
+    class="overlay-bar absolute bottom-4 left-1/2 -translate-x-1/2"
     onpointerdown={(e) => e.stopPropagation()}
     ondblclick={(e) => e.stopPropagation()}
     role="toolbar"
@@ -157,13 +157,13 @@
       <button
         type="button"
         {onclick}
-        class="h-7 min-w-7 rounded px-2 text-xs tabular-nums {active ? 'bg-zinc-700 text-zinc-100' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'}"
+        class="seg-btn min-w-7 tabular-nums {active ? 'seg-on' : ''}"
       >
         {label}
       </button>
     {/snippet}
     {@render btn('−', () => zoomAt(1 / 1.25))}
-    <span class="w-12 text-center text-xs text-zinc-300 tabular-nums">{Math.round(scale * 100)}%</span>
+    <span class="w-12 text-center text-sm text-zinc-300 tabular-nums">{Math.round(scale * 100)}%</span>
     {@render btn('+', () => zoomAt(1.25))}
     {@render btn('Fit', fit)}
     {@render btn('1:1', actual)}

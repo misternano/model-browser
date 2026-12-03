@@ -39,11 +39,11 @@
     <button
       type="button"
       onclick={() => (wrap = !wrap)}
-      class="sticky top-2 left-full z-10 mr-2 h-7 rounded border border-zinc-800 bg-zinc-950 px-2 text-xs {wrap ? 'text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'}"
+      class="btn btn-sm sticky top-3 left-full z-10 mr-3 bg-zinc-950 {wrap ? 'border-zinc-400 text-zinc-100' : ''}"
     >
       Wrap
     </button>
-    <table class="-mt-7 w-full font-mono text-xs leading-relaxed">
+    <table class="-mt-7 w-full pt-3 font-mono text-xs leading-relaxed">
       <tbody>
         {#each lines as line, i (i)}
           <tr>

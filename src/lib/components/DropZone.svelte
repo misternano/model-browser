@@ -6,10 +6,8 @@
 </script>
 
 <div class="mx-auto flex min-h-full max-w-xl flex-col justify-center px-6 py-16">
-  <h1 class="text-xl font-semibold text-zinc-100">Model Browser</h1>
-  <p class="mt-1 text-sm text-zinc-400">
-    Open a .zip to browse the models, images and other files inside it. Files stay on your computer.
-  </p>
+  <h1 class="page-title">Model Browser</h1>
+  <p class="page-desc mt-1">Open a .zip to browse the models, images and other files inside it. Files stay on your computer.</p>
 
   <button
     type="button"
@@ -27,9 +25,7 @@
       if (file) store.open(file);
     }}
     disabled={!!store.loading}
-    class="mt-6 w-full rounded-lg border border-dashed px-6 py-12 text-center text-sm transition-colors {over
-      ? 'border-zinc-400 bg-zinc-900'
-      : 'border-zinc-700 hover:border-zinc-500'}"
+    class="drop-box mt-6 w-full px-6 py-12 text-center {over ? 'drop-box-active' : 'hover:border-zinc-500'}"
   >
     {#if store.loading}
       <span class="text-zinc-300">Reading {store.loading}…</span>
@@ -51,10 +47,10 @@
   />
 
   {#if store.error}
-    <p class="mt-4 rounded-md border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">{store.error}</p>
+    <p class="error-box mt-4">{store.error}</p>
   {/if}
 
-  <p class="mt-6 text-xs leading-relaxed text-zinc-500">
+  <p class="note mt-6">
     Previews: GLB, glTF, OBJ, FBX, STL, PLY, DAE, 3MF, USDZ, common image formats (incl. TGA), text, audio and video.
   </p>
 </div>

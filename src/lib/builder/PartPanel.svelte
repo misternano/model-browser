@@ -2,6 +2,7 @@
   import * as THREE from 'three';
   import { store } from '../store.svelte';
   import { builder, type Part } from './builder.svelte';
+  import { droppedEntryId, endEntryDrag, isEntryDrag } from '../dnd.svelte';
 
   const tree = $derived.by(() => {
     void builder.version;
@@ -66,11 +67,23 @@
 
   const round = (n: number) => +n.toFixed(3);
   const indent = (depth: number) => '  '.repeat(depth);
+
+  /** Dropping a model onto a part row attaches it to that part */
+  let dropTarget = $state<number | null>(null);
+  function dropOnPart(e: DragEvent, partId: number) {
+    if (!isEntryDrag(e)) return;
+    e.preventDefault();
+    dropTarget = null;
+    const id = droppedEntryId(e);
+    endEntryDrag();
+    const entry = id === null ? null : store.archive?.entries[id];
+    if (entry && store.archive) builder.add(store.archive, entry, partId);
+  }
 </script>
 
 {#snippet vec(p: Part, label: string, kind: 'position' | 'rotation' | 'scale', values: number[])}
   <div class="flex items-center gap-1">
-    <span class="w-14 shrink-0 text-xs text-zinc-500">{label}</span>
+    <span class="label w-16 shrink-0">{label}</span>
     {#each [0, 1, 2] as const as axis (axis)}
       <input
         type="number"
@@ -78,59 +91,68 @@
         value={round(values[axis])}
         title={['X', 'Y', 'Z'][axis]}
         onchange={(e) => setVec(p, kind, axis, e.currentTarget.valueAsNumber)}
-        class="h-6 w-full min-w-0 rounded border border-zinc-800 bg-zinc-900 px-1 text-xs text-zinc-200 tabular-nums outline-none focus:border-zinc-600"
+        class="field field-sm w-full min-w-0 px-1.5 tabular-nums"
       />
     {/each}
   </div>
 {/snippet}
 
-<div class="flex h-full flex-col">
-  <div class="max-h-[40%] shrink-0 overflow-y-auto border-b border-zinc-800 p-2">
-    <h3 class="mb-1 px-1 text-xs font-medium text-zinc-500">Parts</h3>
+<div class="space-y-6">
+  <section>
+    <h3 class="label mb-1.5 px-2">Parts</h3>
     {#each tree as { part: p, depth } (p.id)}
       <button
         type="button"
         onclick={() => (builder.selectedId = p.id)}
-        class="block w-full truncate rounded px-1 py-0.5 text-left text-sm {builder.selectedId === p.id
-          ? 'bg-zinc-800 text-zinc-100'
-          : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'}"
-        style="padding-left: {depth * 12 + 4}px"
+        ondragover={(e) => {
+          if (!isEntryDrag(e)) return;
+          e.preventDefault();
+          dropTarget = p.id;
+        }}
+        ondragleave={() => (dropTarget = null)}
+        ondrop={(e) => dropOnPart(e, p.id)}
+        class="block h-8 w-full truncate rounded-lg border text-left text-sm transition-colors {dropTarget === p.id
+          ? 'drop-box drop-box-active text-zinc-100'
+          : builder.selectedId === p.id
+            ? 'border-transparent bg-zinc-800 text-zinc-100'
+            : 'border-transparent text-zinc-400 hover:text-zinc-100'}"
+        style="padding-left: {depth * 12 + 8}px"
         title={p.entry.path}
       >
         {p.entry.name}{#if p.parentId === null}<span class="text-zinc-500">{' (base)'}</span>{/if}
       </button>
     {:else}
-      <p class="px-1 text-sm text-zinc-500">Nothing yet.</p>
+      <p class="drop-box px-3 py-6 text-center text-zinc-500">No parts yet</p>
     {/each}
-  </div>
+  </section>
 
   {#if part && transform}
-    <div class="flex-1 space-y-4 overflow-y-auto p-3">
-      <div>
+    <section class="space-y-4">
+      <div class="px-2">
         <p class="truncate text-sm text-zinc-100" title={part.entry.path}>{part.entry.name}</p>
-        <p class="truncate text-xs text-zinc-500">{part.entry.dir || '/'}</p>
+        <p class="label truncate">{part.entry.dir || '/'}</p>
       </div>
 
       {#if part.parentId !== null}
         <div class="space-y-1.5">
-          <label class="flex items-center gap-2 text-xs text-zinc-500">
-            <span class="w-14 shrink-0">Attach to</span>
+          <label class="flex items-center gap-1">
+            <span class="label w-16 shrink-0">Attach to</span>
             <select
               value={part.parentId}
               onchange={(e) => builder.attach(part.id, +e.currentTarget.value, null)}
-              class="h-6 min-w-0 flex-1 rounded border border-zinc-800 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none"
+              class="field field-sm min-w-0 flex-1"
             >
               {#each parentOptions as o (o.part.id)}
                 <option value={o.part.id}>{indent(o.depth)}{o.part.entry.name}</option>
               {/each}
             </select>
           </label>
-          <label class="flex items-center gap-2 text-xs text-zinc-500">
-            <span class="w-14 shrink-0">Bone/node</span>
+          <label class="flex items-center gap-1">
+            <span class="label w-16 shrink-0">Bone/node</span>
             <select
               value={nodeUuid ?? ''}
               onchange={(e) => builder.attach(part.id, part.parentId!, e.currentTarget.value || null)}
-              class="h-6 min-w-0 flex-1 rounded border border-zinc-800 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none"
+              class="field field-sm min-w-0 flex-1"
             >
               <option value="">(model root)</option>
               {#each nodes as n (n.uuid)}
@@ -141,7 +163,7 @@
           <button
             type="button"
             onclick={() => builder.snapToAttachPoint(part.id)}
-            class="h-6 w-full rounded border border-zinc-800 text-xs text-zinc-300 hover:bg-zinc-800"
+            class="btn btn-sm w-full"
             title="Move this part to the origin of the bone/node it's attached to"
           >
             Snap to attach point
@@ -154,30 +176,26 @@
         {@render vec(part, 'Rotation', 'rotation', transform.rotation)}
         {@render vec(part, 'Scale', 'scale', transform.scale)}
         <div class="flex items-center gap-1">
-          <span class="w-14 shrink-0 text-xs text-zinc-500">Uniform</span>
+          <span class="label w-16 shrink-0">Uniform</span>
           <input
             type="number"
             step="any"
             value={round(transform.scale[0])}
             onchange={(e) => setUniformScale(part, e.currentTarget.valueAsNumber)}
-            class="h-6 w-full min-w-0 rounded border border-zinc-800 bg-zinc-900 px-1 text-xs text-zinc-200 tabular-nums outline-none focus:border-zinc-600"
+            class="field field-sm w-full min-w-0 px-1.5 tabular-nums"
           />
         </div>
       </div>
 
       {#if part.model.animations.length}
         <div class="flex items-center gap-1">
-          <button
-            type="button"
-            onclick={() => builder.togglePlaying(part.id)}
-            class="h-6 shrink-0 rounded border border-zinc-800 px-2 text-xs text-zinc-300 hover:bg-zinc-800"
-          >
+          <button type="button" onclick={() => builder.togglePlaying(part.id)} class="btn btn-sm">
             {anim?.playing ? 'Pause' : 'Play'}
           </button>
           <select
             value={anim?.clipIndex ?? 0}
             onchange={(e) => builder.setClip(part.id, +e.currentTarget.value)}
-            class="h-6 min-w-0 flex-1 rounded border border-zinc-800 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none"
+            class="field field-sm min-w-0 flex-1"
           >
             {#each part.model.animations as clip, i (i)}
               <option value={i}>{clip.name || `Animation ${i + 1}`}</option>
@@ -187,20 +205,10 @@
       {/if}
 
       <div class="grid grid-cols-3 gap-1">
-        <button
-          type="button"
-          onclick={() => store.archive && builder.duplicate(part.id, store.archive)}
-          class="h-7 rounded border border-zinc-800 text-xs text-zinc-300 hover:bg-zinc-800"
-        >
-          Duplicate
-        </button>
-        <button type="button" onclick={() => builder.resetTransform(part.id)} class="h-7 rounded border border-zinc-800 text-xs text-zinc-300 hover:bg-zinc-800">
-          Reset
-        </button>
-        <button type="button" onclick={() => builder.removeWithConfirm(part.id)} class="h-7 rounded border border-zinc-800 text-xs text-red-400 hover:bg-zinc-800">
-          Remove
-        </button>
+        <button type="button" onclick={() => store.archive && builder.duplicate(part.id, store.archive)} class="btn btn-sm">Duplicate</button>
+        <button type="button" onclick={() => builder.resetTransform(part.id)} class="btn btn-sm">Reset</button>
+        <button type="button" onclick={() => builder.removeWithConfirm(part.id)} class="btn btn-sm text-red-400">Remove</button>
       </div>
-    </div>
+    </section>
   {/if}
 </div>
