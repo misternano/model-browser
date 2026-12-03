@@ -58,7 +58,9 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if ((e.target as HTMLElement).closest('input, textarea, select')) return;
+    const field = (e.target as HTMLElement).closest('input, textarea, select');
+    // Sliders keep their arrow keys, but Escape still closes
+    if (field && !(e.key === 'Escape' && (field as HTMLInputElement).type === 'range')) return;
     if (e.key === 'Escape') store.closePreview();
     else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();

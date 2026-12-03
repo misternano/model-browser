@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { Entry } from '../archive';
   import { canPreview } from '../kinds';
   import { store } from '../store.svelte';
@@ -17,18 +18,25 @@
   );
 
   // Reset when the entry changes (e.g. list re-sorted with keyed reuse)
-  let lastId = -1;
+  // Compare the entry itself, not its id: ids restart at 0 in every archive
+  let last: Entry | null = null;
+  /** Whether the thumbnail is on screen (the observer only reports changes) */
+  let onScreen = false;
   $effect(() => {
-    if (entry.id !== lastId) {
-      lastId = entry.id;
+    if (entry !== last) {
+      const changed = last !== null;
+      last = entry;
       request?.cancel();
       request = null;
       src = null;
       status = 'idle';
+      // Still on screen with a new file: load it now
+      if (changed && onScreen) untrack(() => onVisible(true));
     }
   });
 
   function onVisible(isVisible: boolean) {
+    onScreen = isVisible;
     const archive = store.archive;
     if (!archive || !previewable) return;
     if (isVisible && status === 'idle') {
@@ -42,13 +50,13 @@
       }
       p.then(
         (url) => {
-          if (current.id !== entry.id) return;
+          if (current !== entry) return;
           src = url;
           status = 'done';
           request = null;
         },
         (err) => {
-          if (current.id !== entry.id) return;
+          if (current !== entry) return;
           request = null;
           if (err?.name === 'AbortError') status = 'idle';
           else {

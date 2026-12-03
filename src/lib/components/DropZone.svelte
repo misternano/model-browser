@@ -73,6 +73,6 @@
   </section>
 
   <footer class="mt-auto text-xs text-faint">
-    Previews GLB, glTF, OBJ, FBX, STL, PLY, DAE, 3MF, USDZ, common image formats (incl. TGA), text, audio and video.
+    Previews GLB, glTF, OBJ, FBX, STL, PLY, DAE, 3MF, USD, VOX, 3DS, LWO, VRML, AMF, MD2, LDraw, Gaussian splats and BVH; images incl. TGA, TIFF, DDS, KTX2, HDR and EXR; text, audio and video.
   </footer>
 </main>

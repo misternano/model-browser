@@ -10,9 +10,25 @@ import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 import { TGALoader } from 'three/addons/loaders/TGALoader.js';
 import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
 import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
-import { USDZLoader } from 'three/addons/loaders/USDZLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { Archive, Entry } from '../archive';
+import { imageUrl } from '../image';
+import {
+  findMD2Skin,
+  isSplatPLY,
+  ldrawReferences,
+  parse3DS,
+  parseAMF,
+  parseBVH,
+  parseLDraw,
+  parseLWO,
+  parseMD2,
+  parseSplats,
+  parseUSD,
+  parseVOX,
+  parseVRML,
+  type Parsed,
+} from './formats';
 
 export interface LoadedModel {
   object: THREE.Object3D;
@@ -29,6 +45,10 @@ function getDraco() {
     draco = new DRACOLoader();
   }
   return draco;
+}
+
+export function getKTX2() {
+  return ktx2;
 }
 
 /** KTX2 needs a renderer to detect supported GPU formats. */
@@ -129,7 +149,10 @@ async function createResolver(archive: Archive, entry: Entry, refs: string[]): P
       const suffix = parts.slice(i).join('/');
       if (map.has(suffix)) return map.get(suffix)!;
     }
-    return url;
+    // Anything not in the zip: fail fast instead of requesting it from the site
+    // (which could answer with the app's own HTML).
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return url;
+    return `blob:${location.origin}/missing`;
   });
   manager.addHandler(/\.tga$/i, new TGALoader(manager));
   return { manager, idle };
@@ -165,6 +188,13 @@ export async function loadModel(archive: Archive, entry: Entry): Promise<LoadedM
       const mtl = archive.resolve(ref, entry.dir);
       if (mtl) refs.push(mtl.path, ...scanReferences(await archive.arrayBuffer(mtl), 'mtl'));
     }
+  }
+
+  // LDraw models pull in sub-models and parts by name
+  let ldrawText = '';
+  if (entry.ext === 'ldr' || entry.ext === 'mpd') {
+    ldrawText = new TextDecoder().decode(buffer);
+    refs.push(...(await ldrawReferences(archive, entry, ldrawText)));
   }
 
   const { manager, idle } = await createResolver(archive, entry, refs);
@@ -215,6 +245,10 @@ export async function loadModel(archive: Archive, entry: Entry): Promise<LoadedM
       break;
     }
     case 'ply': {
+      if (isSplatPLY(buffer)) {
+        ({ object } = await parseSplats(buffer, 'ply'));
+        break;
+      }
       const geometry = new PLYLoader(manager).parse(buffer);
       if (geometry.index || geometry.getAttribute('position').count % 3 === 0 && geometry.hasAttribute('normal')) {
         if (!geometry.hasAttribute('normal')) geometry.computeVertexNormals();
@@ -245,18 +279,45 @@ export async function loadModel(archive: Archive, entry: Entry): Promise<LoadedM
       object.rotation.x = -Math.PI / 2;
       break;
     }
-    case 'usdz': {
-      const loader = new USDZLoader(manager);
-      object = await new Promise<THREE.Object3D>((resolve, reject) => {
-        try {
-          const result: any = (loader as any).parse(buffer, basePath, resolve, reject);
-          if (result && result.isObject3D) resolve(result);
-        } catch (e) {
-          reject(e);
-        }
-      });
+    case 'usd':
+    case 'usda':
+    case 'usdc':
+    case 'usdz':
+      ({ object } = await parseUSD(buffer, entry.ext, manager));
+      break;
+    case 'vox':
+      ({ object } = parseVOX(buffer));
+      break;
+    case '3ds':
+      ({ object } = parse3DS(buffer, manager));
+      break;
+    case 'lwo':
+      ({ object } = parseLWO(buffer, entry.name, manager));
+      break;
+    case 'wrl':
+      ({ object } = parseVRML(buffer, manager));
+      break;
+    case 'amf':
+      ({ object } = parseAMF(buffer));
+      break;
+    case 'md2': {
+      const skinEntry = findMD2Skin(archive, entry);
+      const skin = skinEntry ? await new THREE.TextureLoader().loadAsync(await imageUrl(archive, skinEntry)).catch(() => null) : null;
+      ({ object, animations = [] } = parseMD2(buffer, skin) as Required<Parsed>);
       break;
     }
+    case 'ldr':
+    case 'mpd':
+      ({ object } = await parseLDraw(ldrawText, manager));
+      break;
+    case 'bvh':
+      ({ object, animations = [] } = parseBVH(buffer) as Required<Parsed>);
+      break;
+    case 'splat':
+    case 'spz':
+    case 'ksplat':
+      ({ object } = await parseSplats(buffer, entry.ext));
+      break;
     default:
       throw new Error(`Unsupported model format: .${entry.ext}`);
   }

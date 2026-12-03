@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Archive, Entry } from '../archive';
-  import { imageUrl } from '../image';
+  import { imageUrl, sourceSize } from '../image';
+  import { HDR_IMAGE_EXTS } from '../kinds';
 
   let {
     archive,
@@ -18,19 +19,31 @@
   let fitScale = $state(1);
   let bg = $state<'checker' | 'dark'>('checker');
   let dragging = $state(false);
+  let error = $state('');
+
+  /** HDR images are tone mapped; exposure is in stops */
+  const hdr = $derived(HDR_IMAGE_EXTS.has(entry.ext));
+  let exposure = $state(0);
+  /** The entry whose image has been shown (and fitted) already */
+  let shownId = -1;
 
   $effect(() => {
     const e = entry;
-    status = 'loading';
-    src = null;
-    ondimensions?.(null);
+    if (e.id !== shownId) {
+      status = 'loading';
+      src = null;
+      ondimensions?.(null);
+    }
+    const ev = exposure;
     let cancelled = false;
-    imageUrl(archive, e).then(
+    imageUrl(archive, e, ev).then(
       (url) => {
         if (!cancelled) src = url;
       },
-      () => {
-        if (!cancelled) status = 'error';
+      (err) => {
+        if (cancelled) return;
+        status = 'error';
+        error = err instanceof Error ? err.message : '';
       },
     );
     return () => (cancelled = true);
@@ -39,8 +52,11 @@
   function onload(e: Event) {
     const img = e.currentTarget as HTMLImageElement;
     natural = { width: img.naturalWidth, height: img.naturalHeight };
-    ondimensions?.(natural);
     status = 'ready';
+    // Changing the exposure swaps the image; keep the zoom and position
+    if (shownId === entry.id) return;
+    shownId = entry.id;
+    ondimensions?.(sourceSize(img.src) ?? natural);
     fit();
   }
 
@@ -143,7 +159,10 @@
   {#if status === 'loading'}
     <p class="absolute inset-0 flex items-center justify-center text-sm text-faint">Loading…</p>
   {:else if status === 'error'}
-    <p class="absolute inset-0 flex items-center justify-center text-sm text-muted">This image couldn't be displayed.</p>
+    <div class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center text-sm">
+      <p class="font-semibold">This image couldn't be displayed.</p>
+      {#if error}<p class="mt-1 max-w-md text-xs break-words text-faint">{error}</p>{/if}
+    </div>
   {/if}
 
   <div
@@ -168,5 +187,20 @@
     {@render btn('Fit', fit)}
     {@render btn('1:1', actual)}
     {@render btn('Transparency grid', () => (bg = bg === 'checker' ? 'dark' : 'checker'), bg === 'checker')}
+    {#if hdr}
+      <label class="flex items-center gap-2 pr-2 pl-2 text-[0.8125rem] text-muted" title="Exposure in stops (double-click to reset)">
+        Exposure
+        <input
+          type="range"
+          min="-6"
+          max="6"
+          step="0.25"
+          bind:value={exposure}
+          ondblclick={() => (exposure = 0)}
+          class="w-28 accent-accent"
+        />
+        <span class="w-10 text-right tabular-nums">{exposure > 0 ? '+' : ''}{exposure.toFixed(2).replace(/\.?0+$/, '')}</span>
+      </label>
+    {/if}
   </div>
 </div>

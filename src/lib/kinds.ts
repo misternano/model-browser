@@ -17,12 +17,19 @@ export const KIND_META: Record<Kind, KindMeta> = {
 };
 
 /** Model formats we can render with three.js */
-export const MODEL_EXTS = new Set(['glb', 'gltf', 'obj', 'fbx', 'stl', 'ply', 'dae', '3mf', 'usdz']);
+export const MODEL_EXTS = new Set([
+  'glb', 'gltf', 'obj', 'fbx', 'stl', 'ply', 'dae', '3mf', 'usdz', 'usd', 'usda', 'usdc', 'vox', '3ds', 'lwo', 'wrl',
+  'amf', 'md2', 'ldr', 'mpd',
+  // Gaussian splats (shown as a point cloud) and motion capture (shown as a skeleton)
+  'splat', 'spz', 'ksplat', 'bvh',
+]);
 /** Images the browser can display natively */
 export const NATIVE_IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'bmp', 'avif', 'ico']);
+/** HDR images, tone mapped at an adjustable exposure */
+export const HDR_IMAGE_EXTS = new Set(['hdr', 'exr']);
 /** Images we decode ourselves */
-export const DECODED_IMAGE_EXTS = new Set(['tga']);
-const IMAGE_EXTS = new Set([...NATIVE_IMAGE_EXTS, ...DECODED_IMAGE_EXTS, 'tif', 'tiff', 'psd', 'dds', 'ktx', 'ktx2', 'hdr', 'exr']);
+export const DECODED_IMAGE_EXTS = new Set(['tga', 'tif', 'tiff', 'dds', 'ktx', 'ktx2', ...HDR_IMAGE_EXTS]);
+const IMAGE_EXTS = new Set([...NATIVE_IMAGE_EXTS, ...DECODED_IMAGE_EXTS, 'psd']);
 const AUDIO_EXTS = new Set(['mp3', 'wav', 'ogg', 'oga', 'flac', 'm4a', 'aac', 'opus', 'weba']);
 const VIDEO_EXTS = new Set(['mp4', 'webm', 'mov', 'm4v', 'ogv']);
 const TEXT_EXTS = new Set([
@@ -35,7 +42,7 @@ const TEXT_EXTS = new Set([
 const TEXT_NAMES = new Set(['license', 'readme', 'changelog', 'authors', 'notice', 'copying', 'makefile']);
 
 /** Formats that we can't preview but still categorise as models */
-const OTHER_MODEL_EXTS = new Set(['blend', '3ds', 'max', 'ma', 'mb', 'usd', 'usda', 'usdc', 'c4d', 'x3d', 'vox']);
+const OTHER_MODEL_EXTS = new Set(['blend', 'max', 'ma', 'mb', 'c4d', 'x3d']);
 
 export function kindOf(ext: string, name: string): Kind {
   if (MODEL_EXTS.has(ext)) return 'model';
