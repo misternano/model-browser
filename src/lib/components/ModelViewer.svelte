@@ -202,13 +202,11 @@
     applyWireframe();
   });
 
+  // `grid` isn't reactive (it's rebuilt per model), so read the toggle first:
+  // otherwise an effect that first runs before the grid exists never re-runs.
   $effect(() => {
-    if (grid) grid.visible = showGrid;
-  });
-
-  $effect(() => {
-    if (!mounted) return;
-    (grid?.material as THREE.LineBasicMaterial | undefined)?.color?.set(bg === 'light' ? 0xa8a29e : 0x4a4744);
+    const visible = showGrid;
+    if (grid) grid.visible = visible;
   });
 
   function screenshot() {
