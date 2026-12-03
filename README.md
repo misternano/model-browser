@@ -2,7 +2,7 @@
 
 Browse the contents of a `.zip` full of 3D models, textures and other assets — entirely in the browser (nothing is uploaded).
 
-Built with **Svelte 5**, **Tailwind CSS v4**, **Lucide** icons, **three.js** and **JSZip**.
+Built with **Svelte 5**, **Tailwind CSS v4**, **Lucide** icons and **three.js**.
 
 ## Features
 
@@ -18,7 +18,8 @@ Built with **Svelte 5**, **Tailwind CSS v4**, **Lucide** icons, **three.js** and
 - **Fuzzy search** across file names and paths (fzf-style, multi-word, with match highlighting); press `/` or `Ctrl/⌘+K`
 - **Filters** by file type (click = only that type, ⌘/Ctrl/Shift-click = combine), extension and folder
 - **Folder tree**, breadcrumbs, grid / list views, adjustable thumbnail size, sorting
-- Lazy extraction and a shared offscreen renderer for model thumbnails, so large archives stay responsive
+- Handles very large archives (multi-GB, ZIP64): only the zip index is read up front and files are
+  extracted on demand, plus a shared offscreen renderer for model thumbnails
 - Preview navigation with `←` / `→`, `Esc` to close
 
 ## Development

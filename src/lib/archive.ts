@@ -1,4 +1,4 @@
-import JSZip from 'jszip';
+import { ZipReader, type ZipEntry } from './zip';
 import { kindOf, MIME, type Kind } from './kinds';
 
 export interface Entry {
@@ -43,32 +43,45 @@ export class Archive {
   readonly byBaseName = new Map<string, Entry[]>();
   readonly tree: FolderNode;
 
-  private zip: JSZip;
+  private zip: ZipReader;
+  /** Raw zip records, indexed by Entry.id */
+  private records: ZipEntry[] = [];
   private blobCache = new Map<number, Promise<Blob>>();
   private urlCache = new Map<number, string>();
 
-  private constructor(name: string, size: number, zip: JSZip) {
+  private constructor(name: string, size: number, zip: ZipReader) {
     this.name = name;
     this.size = size;
     this.zip = zip;
 
     const entries: Entry[] = [];
     let id = 0;
-    zip.forEach((relPath, file) => {
-      if (file.dir) return;
-      const path = relPath.replace(/\\/g, '/');
-      if (IGNORED.some((re) => re.test(path))) return;
+    for (const file of zip.entries) {
+      if (file.dir) continue;
+      const path = file.name.replace(/^\/+/, '');
+      if (IGNORED.some((re) => re.test(path))) continue;
       const slash = path.lastIndexOf('/');
       const name = path.slice(slash + 1);
-      if (!name) return;
+      if (!name) continue;
       const dir = slash >= 0 ? path.slice(0, slash) : '';
       const dot = name.lastIndexOf('.');
       const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
       const stem = dot > 0 ? name.slice(0, dot) : name;
-      // JSZip doesn't expose the uncompressed size publicly, but keeps it here.
-      const size = (file as any)._data?.uncompressedSize ?? 0;
-      entries.push({ id: id++, path, lower: path.toLowerCase(), nameStart: slash + 1, name, stem, dir, ext, kind: kindOf(ext, stem), size, date: file.date });
-    });
+      this.records.push(file);
+      entries.push({
+        id: id++,
+        path,
+        lower: path.toLowerCase(),
+        nameStart: slash + 1,
+        name,
+        stem,
+        dir,
+        ext,
+        kind: kindOf(ext, stem),
+        size: file.size,
+        date: file.date,
+      });
+    }
 
     this.entries = entries;
     for (const e of entries) {
@@ -83,16 +96,16 @@ export class Archive {
   }
 
   static async open(file: File | Blob, name = (file as File).name ?? 'archive.zip'): Promise<Archive> {
-    const zip = await JSZip.loadAsync(file);
+    const zip = await ZipReader.open(file);
     return new Archive(name, file.size, zip);
   }
 
   blob(entry: Entry): Promise<Blob> {
     let p = this.blobCache.get(entry.id);
     if (!p) {
-      const f = this.zip.file(entry.path) ?? this.zip.file(entry.path.replace(/\//g, '\\'));
-      if (!f) return Promise.reject(new Error(`Missing file ${entry.path}`));
-      p = f.async('blob').then((b) => new Blob([b], { type: MIME[entry.ext] ?? 'application/octet-stream' }));
+      const record = this.records[entry.id];
+      if (!record) return Promise.reject(new Error(`Missing file ${entry.path}`));
+      p = this.zip.extract(record, MIME[entry.ext] ?? 'application/octet-stream');
       this.blobCache.set(entry.id, p);
       // Don't cache failures
       p.catch(() => this.blobCache.delete(entry.id));

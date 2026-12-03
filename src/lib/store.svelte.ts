@@ -181,7 +181,13 @@ class Store {
       if (!archive.entries.length) this.error = 'This archive is empty.';
     } catch (e) {
       console.error(e);
-      this.error = `Couldn't read "${file.name}": ${e instanceof Error ? e.message : String(e)}`;
+      const msg =
+        e instanceof DOMException && e.name === 'NotReadableError'
+          ? 'The browser lost access to the file. Make sure it is fully downloaded/synced to this computer (not an online-only cloud file) and hasn\'t been moved, then try again.'
+          : e instanceof Error
+            ? e.message
+            : String(e);
+      this.error = `Couldn't read "${file.name}": ${msg}`;
     } finally {
       this.loading = null;
     }
