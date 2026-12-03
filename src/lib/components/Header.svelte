@@ -7,19 +7,22 @@
   const archive = $derived(store.archive!);
 </script>
 
-<header class="flex flex-wrap items-end justify-between gap-4">
+<header class="flex items-center justify-between gap-4">
+  <span class="brand">model browser</span>
+  <button type="button" class="text-btn" onclick={() => store.close()}>Close archive</button>
+</header>
+
+<section class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
   <div class="min-w-0">
-    <h1 class="page-title">Model Browser</h1>
-    <p class="page-desc mt-1 truncate" title={archive.name}>
-      {archive.name} · {archive.entries.length.toLocaleString()} files · {formatBytes(archive.size)}
-    </p>
+    <p class="eyebrow">Archive</p>
+    <h1 class="title truncate pb-0.5" title={archive.name}>{archive.name}</h1>
+    <p class="meta">{archive.entries.length.toLocaleString()} files · {formatBytes(archive.size)}</p>
   </div>
   <div class="flex items-center gap-2">
-    <button type="button" class="btn" onclick={() => (builder.open = true)}>
+    <button type="button" class="btn" onclick={() => fileInput.click()}>Open another zip</button>
+    <button type="button" class="btn btn-accent" onclick={() => (builder.open = true)}>
       Builder{builder.parts.length ? ` (${builder.parts.length})` : ''}
     </button>
-    <button type="button" class="btn" onclick={() => fileInput.click()}>Open another zip</button>
-    <button type="button" class="btn-quiet" onclick={() => store.close()}>Close</button>
   </div>
   <input
     bind:this={fileInput}
@@ -32,4 +35,4 @@
       e.currentTarget.value = '';
     }}
   />
-</header>
+</section>

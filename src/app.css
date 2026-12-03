@@ -2,9 +2,36 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Look borrowed from file-drop: one dark page over soft, drifting noise
+ * clouds, solid warm-black cards with hairline borders, a single blue accent,
+ * big tight titles and small uppercase labels.
+ */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  --color-accent: #5aa9ff;
+  --color-accent-soft: #8cc4ff;
+  --color-ink: #0c0b0a;
+  /* Solid surfaces so cards read cleanly over the background */
+  --color-surface: #161514;
+  --color-surface-2: #1d1c1a;
+  --color-field: #100f0e;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.18);
+  --color-fg: #f5f5f4;
+  --color-muted: #a3a3a3;
+  --color-faint: #737373;
+  --color-ok: #4ade80;
+  --color-bad: #f87171;
+
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Two layers of soft, large-scale Perlin (fractal) noise with a faint blue tint */
+  --clouds-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1600' viewBox='0 0 1600 1600'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0013' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .68 0 0 0 0 1 .42 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  --clouds-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1600' viewBox='0 0 1600 1600'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0017' numOctaves='4' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .68 0 0 0 0 1 .38 0 0 0 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
 }
 
 html,
@@ -13,27 +40,82 @@ body,
   height: 100%;
 }
 
+html {
+  line-height: 1.5;
+}
+
 body {
-  @apply bg-zinc-950 text-zinc-200 antialiased;
+  font-size: 0.9375rem;
+  background: var(--color-ink);
+  color: var(--color-fg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The clouds: fixed to the viewport (and oversized, so drifting never shows an edge).
+   They drift independently, so where they overlap the clouds slowly shift shape. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background: center / cover no-repeat;
+  will-change: transform;
+}
+body::before {
+  background-image: var(--clouds-a);
+  animation: drift-a 50s ease-in-out infinite alternate;
+}
+body::after {
+  background-image: var(--clouds-b);
+  animation: drift-b 70s ease-in-out infinite alternate;
+}
+@keyframes drift-a {
+  from {
+    transform: translate3d(-5%, -3%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(5%, 4%, 0) scale(1.08);
+  }
+}
+@keyframes drift-b {
+  from {
+    transform: translate3d(4%, 3%, 0) rotate(0deg) scale(1.06);
+  }
+  to {
+    transform: translate3d(-4%, -5%, 0) rotate(5deg) scale(1);
+  }
 }
 
 ::selection {
-  @apply bg-zinc-600;
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
 /* Slim scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(63 63 70) transparent;
+  scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+select option {
+  background: #1c1b1a;
 }
 
 .checkerboard {
-  background-color: #18181b;
+  background-color: #161514;
   background-image:
-    linear-gradient(45deg, #27272a 25%, transparent 25%),
-    linear-gradient(-45deg, #27272a 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #27272a 75%),
-    linear-gradient(-45deg, transparent 75%, #27272a 75%);
+    linear-gradient(45deg, #211f1d 25%, transparent 25%),
+    linear-gradient(-45deg, #211f1d 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #211f1d 75%),
+    linear-gradient(-45deg, transparent 75%, #211f1d 75%);
   background-size: 16px 16px;
   background-position:
     0 0,
@@ -46,68 +128,115 @@ body {
   image-rendering: pixelated;
 }
 
-/*
- * Shared look, taken from the file-drop page: a centered column, a plain
- * title with a grey description, dashed boxes for anything you can drop
- * onto, and thin zinc borders that lighten on hover.
- */
 @layer components {
+  /* ---------- page ---------- */
   .page {
-    @apply mx-auto w-full max-w-7xl px-6;
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-6;
   }
-  .page-title {
-    @apply text-xl font-semibold text-zinc-100;
+  .brand {
+    @apply text-sm font-semibold tracking-[-0.02em] text-fg;
   }
-  .page-desc {
-    @apply text-sm text-zinc-400;
+  .eyebrow {
+    @apply mb-2 text-xs font-medium tracking-[0.1em] break-words text-accent uppercase;
   }
+  .title {
+    @apply text-4xl leading-[1.05] font-bold tracking-[-0.04em] text-fg;
+  }
+  .title-sm {
+    @apply text-2xl leading-tight font-bold tracking-[-0.03em] text-fg;
+  }
+  .sub {
+    @apply mt-2.5 text-muted;
+  }
+  .meta {
+    @apply mt-1.5 text-[0.8125rem] text-faint;
+  }
+  /* Small uppercase field / section label */
   .label {
-    @apply text-xs text-zinc-500;
+    @apply text-xs font-medium tracking-[0.08em] text-muted uppercase;
+  }
+  /* Small secondary text: counts, folders, sizes */
+  .hint {
+    @apply text-xs text-faint;
   }
   .note {
-    @apply text-xs leading-relaxed text-zinc-500;
+    @apply text-[0.8125rem] text-faint;
+  }
+
+  /* ---------- surfaces ---------- */
+  .card {
+    @apply rounded-xl border border-line bg-surface;
   }
   .drop-box {
-    @apply rounded-lg border border-dashed border-zinc-700 text-sm transition-colors;
+    @apply rounded-xl border-[1.5px] border-dashed border-line-strong bg-surface text-sm transition-colors duration-200 ease-out;
+  }
+  .drop-box-hover {
+    @apply hover:border-white/30 hover:bg-surface-2;
   }
   .drop-box-active {
-    @apply border-zinc-400 bg-zinc-900;
+    @apply border-accent bg-[color-mix(in_srgb,var(--color-accent)_8%,var(--color-surface))];
   }
-  .panel {
-    @apply rounded-lg border border-zinc-800;
+  /* A selectable row in a card (sidebar items, part list) */
+  .row {
+    @apply flex h-8 w-full items-center rounded-lg px-2 text-sm text-muted transition-colors duration-200 ease-out hover:text-fg;
   }
+  .row-on {
+    @apply bg-surface-2 text-fg;
+  }
+
+  /* ---------- buttons ---------- */
   .btn {
-    @apply inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 text-sm whitespace-nowrap text-zinc-200 transition-colors hover:border-zinc-500 disabled:pointer-events-none disabled:opacity-40;
+    @apply inline-flex h-[2.625rem] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-[1.125rem] text-sm font-semibold whitespace-nowrap text-fg transition-colors duration-200 ease-out hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-surface;
+  }
+  .btn-accent {
+    @apply border-transparent bg-accent text-ink hover:bg-accent-soft disabled:hover:bg-accent;
   }
   .btn-sm {
-    @apply h-7 px-2.5 text-xs;
+    @apply h-8 px-3 text-[0.8125rem];
   }
-  .btn-quiet {
-    @apply inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-sm whitespace-nowrap text-zinc-400 transition-colors hover:text-zinc-100 disabled:pointer-events-none disabled:opacity-40;
+  .text-btn {
+    @apply inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-[0.8125rem] whitespace-nowrap text-faint transition-colors duration-200 ease-out hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-faint;
   }
-  .btn-icon {
-    @apply inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:text-zinc-100;
+  .icon-btn {
+    @apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-faint transition-colors duration-200 ease-out hover:text-fg;
   }
+
+  /* ---------- fields ---------- */
   .field {
-    @apply h-8 rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-colors hover:border-zinc-500 focus:border-zinc-400;
+    @apply h-[2.625rem] rounded-lg border border-line bg-field px-3 text-sm text-fg outline-none transition-[border-color,box-shadow] duration-200 ease-out placeholder:text-faint focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_18%,transparent)];
   }
   .field-sm {
-    @apply h-7 px-2 text-xs;
+    @apply h-8 px-2 text-[0.8125rem];
   }
+
+  /* Segmented toggle */
   .seg {
-    @apply inline-flex shrink-0 items-center rounded-lg border border-zinc-700 p-0.5;
+    @apply inline-flex h-[2.625rem] shrink-0 items-center rounded-lg border border-line-strong bg-surface p-1;
+  }
+  .seg-sm {
+    @apply h-8 p-0.5;
   }
   .seg-btn {
-    @apply inline-flex h-7 items-center justify-center rounded-md px-2.5 text-sm text-zinc-400 transition-colors hover:text-zinc-100;
+    @apply inline-flex h-full cursor-pointer items-center justify-center rounded-md px-3 text-[0.8125rem] font-semibold text-faint transition-colors duration-200 ease-out hover:text-fg;
   }
   .seg-on {
-    @apply bg-zinc-800 text-zinc-100;
+    @apply bg-surface-2 text-fg;
   }
+
   .error-box {
-    @apply rounded-md border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300;
+    @apply rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-bad;
   }
   /* Floating toolbars over a 3D/image viewer */
   .overlay-bar {
-    @apply flex flex-wrap items-center justify-center gap-0.5 rounded-lg border border-zinc-700 bg-zinc-950 p-0.5;
+    @apply flex flex-wrap items-center justify-center gap-0.5 rounded-lg border border-line-strong bg-surface p-1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

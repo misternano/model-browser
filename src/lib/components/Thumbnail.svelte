@@ -76,7 +76,7 @@
         : ''}"
     />
   {:else if !compact}
-    <span class="font-mono text-xs text-zinc-600 uppercase">
+    <span class="font-mono text-xs text-faint uppercase">
       {status === 'loading' ? '…' : status === 'error' ? 'no preview' : entry.ext || 'file'}
     </span>
   {/if}

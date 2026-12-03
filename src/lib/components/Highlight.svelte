@@ -10,4 +10,4 @@
   const segments = $derived(highlightSegments(text, positions ?? undefined, offset));
 </script>
 
-{#each segments as seg, i (i)}{#if seg.hit}<mark class="bg-transparent font-semibold text-zinc-50">{seg.text}</mark>{:else}{seg.text}{/if}{/each}
+{#each segments as seg, i (i)}{#if seg.hit}<mark class="bg-transparent font-semibold text-accent">{seg.text}</mark>{:else}{seg.text}{/if}{/each}

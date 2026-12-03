@@ -76,24 +76,25 @@
 <svelte:window {onkeydown} />
 
 {#snippet row(label: string, value: string | number)}
-  <div class="flex justify-between gap-4 py-1 text-sm">
-    <dt class="text-zinc-500">{label}</dt>
-    <dd class="truncate text-right text-zinc-200 tabular-nums">{value}</dd>
+  <div class="flex justify-between gap-4 border-t border-line py-2 text-[0.8125rem] first:border-t-0">
+    <dt class="text-faint">{label}</dt>
+    <dd class="truncate text-right tabular-nums">{value}</dd>
   </div>
 {/snippet}
 
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/90 p-4 sm:p-6">
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-ink/85 p-4 sm:p-6">
   <button type="button" class="absolute inset-0 cursor-default" onclick={() => store.closePreview()} aria-label="Close preview"></button>
 
-  <div class="relative flex h-full max-h-[60rem] w-full max-w-7xl flex-col rounded-lg border border-zinc-800 bg-zinc-950">
+  <div class="card relative flex h-full max-h-[60rem] w-full max-w-7xl flex-col">
     <div class="flex flex-wrap items-end justify-between gap-4 px-6 pt-6">
       <div class="min-w-0">
-        <h2 class="page-title truncate">{entry.name}</h2>
-        <p class="page-desc mt-1 truncate">
+        <p class="eyebrow">{KIND_META[entry.kind].label}{entry.ext ? ` · .${entry.ext}` : ''}</p>
+        <h2 class="title-sm truncate">{entry.name}</h2>
+        <p class="meta truncate">
           {#if entry.dir}
             <button
               type="button"
-              class="hover:text-zinc-100"
+              class="hover:text-accent"
               title="Show this folder"
               onclick={() => {
                 store.selectFolder(entry.dir);
@@ -101,14 +102,14 @@
               }}>{entry.dir}</button
             > ·
           {/if}
-          {KIND_META[entry.kind].label}{entry.ext ? ` (.${entry.ext})` : ''} · {formatBytes(entry.size)}
+          {formatBytes(entry.size)}
         </p>
       </div>
       <div class="flex items-center gap-2">
         {#if entry.kind === 'model' && canPreview(entry.kind, entry.ext)}
           <button
             type="button"
-            class="btn"
+            class="btn btn-sm btn-accent"
             onclick={() => {
               builder.add(archive, entry);
               builder.open = true;
@@ -118,23 +119,22 @@
             {builder.parts.length ? 'Add to builder' : 'Open in builder'}
           </button>
         {/if}
-        <button type="button" onclick={download} class="btn">Download</button>
-        <button type="button" onclick={copyPath} class="btn">{copied ? 'Copied' : 'Copy path'}</button>
-        <span class="label ml-2 tabular-nums">{index + 1} / {store.results.length}</span>
-        <button type="button" class="btn-icon" title="Previous (←)" onclick={() => store.step(-1)}><ChevronLeft class="size-4" /></button>
-        <button type="button" class="btn-icon" title="Next (→)" onclick={() => store.step(1)}><ChevronRight class="size-4" /></button>
-        <button type="button" class="btn-icon" title="Close (Esc)" onclick={() => store.closePreview()}><X class="size-4" /></button>
+        <button type="button" onclick={download} class="btn btn-sm">Download</button>
+        <button type="button" onclick={copyPath} class="btn btn-sm">{copied ? 'Copied' : 'Copy path'}</button>
+        <span class="hint ml-2 tabular-nums">{index + 1} / {store.results.length}</span>
+        <button type="button" class="icon-btn" title="Previous (←)" onclick={() => store.step(-1)}><ChevronLeft class="size-4" /></button>
+        <button type="button" class="icon-btn" title="Next (→)" onclick={() => store.step(1)}><ChevronRight class="size-4" /></button>
+        <button type="button" class="icon-btn" title="Close (Esc)" onclick={() => store.closePreview()}><X class="size-4" /></button>
       </div>
     </div>
 
     <div class="flex min-h-0 flex-1 gap-6 p-6">
-      <div class="panel relative min-w-0 flex-1 overflow-hidden">
+      <div class="relative min-w-0 flex-1 overflow-hidden rounded-lg border border-line bg-field">
         {#if !canPreview(entry.kind, entry.ext)}
           <div class="flex h-full items-center justify-center p-6">
-            <div class="drop-box w-full max-w-xl px-6 py-12 text-center">
-              <span class="text-zinc-200">No preview for {entry.ext ? `.${entry.ext}` : 'this'} files</span>
-              <span class="text-zinc-500"> · </span>
-              <button type="button" onclick={download} class="text-zinc-400 hover:text-zinc-100">download it</button>
+            <div class="drop-box grid w-full max-w-xl place-items-center gap-1 px-5 py-11 text-center">
+              <strong class="font-semibold">No preview for {entry.ext ? `.${entry.ext}` : 'this'} files</strong>
+              <button type="button" onclick={download} class="text-[0.8125rem] text-faint hover:text-accent">Download it instead</button>
             </div>
           </div>
         {:else if entry.kind === 'model'}
@@ -174,8 +174,8 @@
 
       <aside class="hidden w-64 shrink-0 space-y-6 overflow-y-auto lg:block">
         <section>
-          <h3 class="label mb-1">File</h3>
-          <dl>
+          <h3 class="label mb-1.5">File</h3>
+          <dl class="rounded-lg border border-line bg-field px-3">
             {@render row('Modified', entry.date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }))}
             {@render row('Bytes', fmt(entry.size))}
             {#if dims}{@render row('Dimensions', `${dims.width} × ${dims.height}`)}{/if}
@@ -184,8 +184,8 @@
 
         {#if entry.kind === 'model' && stats}
           <section>
-            <h3 class="label mb-1">Geometry</h3>
-            <dl>
+            <h3 class="label mb-1.5">Geometry</h3>
+            <dl class="rounded-lg border border-line bg-field px-3">
               {@render row('Triangles', fmt(stats.triangles))}
               {@render row('Vertices', fmt(stats.vertices))}
               {@render row('Meshes', fmt(stats.meshes))}
@@ -200,17 +200,19 @@
 
         {#if siblings.length}
           <section>
-            <h3 class="label mb-1">Related files</h3>
+            <h3 class="label mb-1.5">Related files</h3>
+            <div class="rounded-lg border border-line bg-field px-3 py-1">
             {#each siblings as s (s.id)}
               <button
                 type="button"
                 onclick={() => store.openPreview(s)}
-                class="block w-full truncate py-1 text-left text-sm text-zinc-400 hover:text-zinc-100"
+                class="block w-full truncate py-1 text-left text-[0.8125rem] text-muted hover:text-accent"
                 title={s.path}
               >
                 {s.name}
               </button>
             {/each}
+            </div>
           </section>
         {/if}
       </aside>

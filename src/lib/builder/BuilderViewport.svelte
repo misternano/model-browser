@@ -28,7 +28,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor(0x09090b);
+    renderer.setClearColor(0x161514);
     initKTX2(renderer);
 
     scene = new THREE.Scene();
@@ -144,7 +144,7 @@
     const span = radius * 6;
     const step = 10 ** Math.floor(Math.log10(span / 10 || 1));
     const total = Math.ceil(span / step / 2) * 2 * step;
-    grid = new THREE.GridHelper(total, Math.round(total / step), 0x52525b, 0x27272a);
+    grid = new THREE.GridHelper(total, Math.round(total / step), 0x4a4744, 0x262422);
     grid.position.set(center.x, bounds.min.y, center.z);
     scene.add(grid);
     gizmo.size = 0.9;
@@ -208,21 +208,19 @@
   {ondragover}
   ondragleave={() => (dropOver = false)}
   {ondrop}
-  class="relative h-full w-full overflow-hidden rounded-lg border {builder.parts.length
+  class="relative h-full w-full overflow-hidden rounded-xl {builder.parts.length
     ? dropOver
-      ? 'border-dashed border-zinc-400'
+      ? 'border-[1.5px] border-dashed border-accent'
       : drag.entry
-        ? 'border-dashed border-zinc-700'
-        : 'border-zinc-800'
-    : 'border-transparent'}"
+        ? 'border-[1.5px] border-dashed border-line-strong'
+        : 'border border-line'
+    : 'border border-transparent'}"
 >
   <canvas bind:this={canvas} class="block h-full w-full outline-none" {onpointerdown} {onpointerup}></canvas>
   {#if !builder.parts.length}
-    <div class="drop-box absolute inset-0 flex items-center justify-center px-6 text-center {dropOver ? 'drop-box-active' : ''}">
-      <span>
-        <span class="text-zinc-200">Drop a model here</span>
-        <span class="text-zinc-500"> or pick one from the list to use as the base</span>
-      </span>
+    <div class="drop-box absolute inset-0 grid place-content-center place-items-center gap-1 px-5 text-center {dropOver ? 'drop-box-active' : ''}">
+      <strong class="font-semibold">Drop a model here</strong>
+      <span class="text-[0.8125rem] text-faint">or pick one from the list to use as the base</span>
     </div>
   {/if}
 </div>

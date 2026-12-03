@@ -1,56 +1,78 @@
 <script lang="ts">
+  import { Upload } from '@lucide/svelte';
   import { store } from '../store.svelte';
 
   let input: HTMLInputElement;
   let over = $state(false);
+
+  function choose() {
+    if (!store.loading) input.click();
+  }
 </script>
 
-<div class="mx-auto flex min-h-full max-w-xl flex-col justify-center px-6 py-16">
-  <h1 class="page-title">Model Browser</h1>
-  <p class="page-desc mt-1">Open a .zip to browse the models, images and other files inside it. Files stay on your computer.</p>
+<main class="mx-auto flex min-h-full max-w-xl flex-col gap-10 px-5 py-8 sm:px-6 sm:py-12">
+  <header class="flex items-center justify-between">
+    <span class="brand">model browser</span>
+  </header>
 
-  <button
-    type="button"
-    onclick={() => input.click()}
-    ondragenter={(e) => {
-      e.preventDefault();
-      over = true;
-    }}
-    ondragover={(e) => e.preventDefault()}
-    ondragleave={() => (over = false)}
-    ondrop={(e) => {
-      e.preventDefault();
-      over = false;
-      const file = e.dataTransfer?.files?.[0];
-      if (file) store.open(file);
-    }}
-    disabled={!!store.loading}
-    class="drop-box mt-6 w-full px-6 py-12 text-center {over ? 'drop-box-active' : 'hover:border-zinc-500'}"
-  >
-    {#if store.loading}
-      <span class="text-zinc-300">Reading {store.loading}…</span>
-    {:else}
-      <span class="text-zinc-200">Drop a .zip here</span>
-      <span class="text-zinc-500"> or click to choose a file</span>
+  <section class="grid gap-4">
+    <div>
+      <h1 class="title">Open a zip</h1>
+      <p class="sub">Browse and preview the models, images and other files inside it. Nothing is uploaded; files stay on your computer.</p>
+    </div>
+
+    <div
+      role="button"
+      tabindex="0"
+      aria-label="Choose a .zip to open"
+      onclick={choose}
+      onkeydown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          choose();
+        }
+      }}
+      ondragenter={(e) => {
+        e.preventDefault();
+        over = true;
+      }}
+      ondragover={(e) => e.preventDefault()}
+      ondragleave={() => (over = false)}
+      ondrop={(e) => {
+        e.preventDefault();
+        over = false;
+        const file = e.dataTransfer?.files?.[0];
+        if (file) store.open(file);
+      }}
+      class="drop-box grid cursor-pointer place-items-center gap-1 px-5 py-11 text-center {over ? 'drop-box-active' : 'drop-box-hover'}"
+    >
+      <Upload class="mb-2 size-5 text-accent" />
+      {#if store.loading}
+        <strong class="font-semibold">Reading {store.loading}…</strong>
+        <span class="text-[0.8125rem] text-faint">Only the zip's index is read up front</span>
+      {:else}
+        <strong class="font-semibold">Drop a .zip or click to browse</strong>
+        <span class="text-[0.8125rem] text-faint">Any size, including multi-GB archives</span>
+      {/if}
+    </div>
+    <input
+      bind:this={input}
+      type="file"
+      accept=".zip,application/zip,application/x-zip-compressed"
+      class="hidden"
+      onchange={(e) => {
+        const file = e.currentTarget.files?.[0];
+        if (file) store.open(file);
+        e.currentTarget.value = '';
+      }}
+    />
+
+    {#if store.error}
+      <p class="text-sm text-bad" role="alert">{store.error}</p>
     {/if}
-  </button>
-  <input
-    bind:this={input}
-    type="file"
-    accept=".zip,application/zip,application/x-zip-compressed"
-    class="hidden"
-    onchange={(e) => {
-      const file = e.currentTarget.files?.[0];
-      if (file) store.open(file);
-      e.currentTarget.value = '';
-    }}
-  />
+  </section>
 
-  {#if store.error}
-    <p class="error-box mt-4">{store.error}</p>
-  {/if}
-
-  <p class="note mt-6">
-    Previews: GLB, glTF, OBJ, FBX, STL, PLY, DAE, 3MF, USDZ, common image formats (incl. TGA), text, audio and video.
-  </p>
-</div>
+  <footer class="mt-auto text-xs text-faint">
+    Previews GLB, glTF, OBJ, FBX, STL, PLY, DAE, 3MF, USDZ, common image formats (incl. TGA), text, audio and video.
+  </footer>
+</main>

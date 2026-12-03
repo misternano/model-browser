@@ -110,7 +110,7 @@
     return () => ro.disconnect();
   });
 
-  const bgClass = $derived(bg === 'checker' ? 'checkerboard' : 'bg-zinc-950');
+  const bgClass = $derived(bg === 'checker' ? 'checkerboard' : 'bg-field');
 </script>
 
 <div
@@ -141,9 +141,9 @@
   {/if}
 
   {#if status === 'loading'}
-    <p class="absolute inset-0 flex items-center justify-center text-sm text-zinc-500">Loading…</p>
+    <p class="absolute inset-0 flex items-center justify-center text-sm text-faint">Loading…</p>
   {:else if status === 'error'}
-    <p class="absolute inset-0 flex items-center justify-center text-sm text-zinc-400">This image couldn't be displayed.</p>
+    <p class="absolute inset-0 flex items-center justify-center text-sm text-muted">This image couldn't be displayed.</p>
   {/if}
 
   <div
@@ -157,13 +157,13 @@
       <button
         type="button"
         {onclick}
-        class="seg-btn min-w-7 tabular-nums {active ? 'seg-on' : ''}"
+        class="seg-btn h-8 min-w-8 px-2 tabular-nums {active ? 'seg-on' : ''}"
       >
         {label}
       </button>
     {/snippet}
     {@render btn('−', () => zoomAt(1 / 1.25))}
-    <span class="w-12 text-center text-sm text-zinc-300 tabular-nums">{Math.round(scale * 100)}%</span>
+    <span class="w-12 text-center text-[0.8125rem] text-muted tabular-nums">{Math.round(scale * 100)}%</span>
     {@render btn('+', () => zoomAt(1.25))}
     {@render btn('Fit', fit)}
     {@render btn('1:1', actual)}

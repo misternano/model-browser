@@ -83,7 +83,7 @@
 
 {#snippet vec(p: Part, label: string, kind: 'position' | 'rotation' | 'scale', values: number[])}
   <div class="flex items-center gap-1">
-    <span class="label w-16 shrink-0">{label}</span>
+    <span class="label w-20 shrink-0 whitespace-nowrap">{label}</span>
     {#each [0, 1, 2] as const as axis (axis)}
       <input
         type="number"
@@ -97,7 +97,7 @@
   </div>
 {/snippet}
 
-<div class="space-y-6">
+<div class="space-y-5">
   <section>
     <h3 class="label mb-1.5 px-2">Parts</h3>
     {#each tree as { part: p, depth } (p.id)}
@@ -111,32 +111,32 @@
         }}
         ondragleave={() => (dropTarget = null)}
         ondrop={(e) => dropOnPart(e, p.id)}
-        class="block h-8 w-full truncate rounded-lg border text-left text-sm transition-colors {dropTarget === p.id
-          ? 'drop-box drop-box-active text-zinc-100'
+        class="block h-8 w-full truncate rounded-lg border text-left text-sm transition-colors duration-200 {dropTarget === p.id
+          ? 'drop-box drop-box-active text-fg'
           : builder.selectedId === p.id
-            ? 'border-transparent bg-zinc-800 text-zinc-100'
-            : 'border-transparent text-zinc-400 hover:text-zinc-100'}"
+            ? 'border-transparent bg-surface-2 text-fg'
+            : 'border-transparent text-muted hover:text-fg'}"
         style="padding-left: {depth * 12 + 8}px"
         title={p.entry.path}
       >
-        {p.entry.name}{#if p.parentId === null}<span class="text-zinc-500">{' (base)'}</span>{/if}
+        {p.entry.name}{#if p.parentId === null}<span class="text-faint">{' · base'}</span>{/if}
       </button>
     {:else}
-      <p class="drop-box px-3 py-6 text-center text-zinc-500">No parts yet</p>
+      <p class="drop-box px-3 py-8 text-center text-[0.8125rem] text-faint">No parts yet</p>
     {/each}
   </section>
 
   {#if part && transform}
     <section class="space-y-4">
-      <div class="px-2">
-        <p class="truncate text-sm text-zinc-100" title={part.entry.path}>{part.entry.name}</p>
-        <p class="label truncate">{part.entry.dir || '/'}</p>
+      <div class="border-t border-line px-2 pt-4">
+        <p class="truncate text-sm font-semibold" title={part.entry.path}>{part.entry.name}</p>
+        <p class="hint truncate">{part.entry.dir || '/'}</p>
       </div>
 
       {#if part.parentId !== null}
         <div class="space-y-1.5">
           <label class="flex items-center gap-1">
-            <span class="label w-16 shrink-0">Attach to</span>
+            <span class="label w-20 shrink-0 whitespace-nowrap">Attach to</span>
             <select
               value={part.parentId}
               onchange={(e) => builder.attach(part.id, +e.currentTarget.value, null)}
@@ -148,7 +148,7 @@
             </select>
           </label>
           <label class="flex items-center gap-1">
-            <span class="label w-16 shrink-0">Bone/node</span>
+            <span class="label w-20 shrink-0 whitespace-nowrap">Bone</span>
             <select
               value={nodeUuid ?? ''}
               onchange={(e) => builder.attach(part.id, part.parentId!, e.currentTarget.value || null)}
@@ -176,7 +176,7 @@
         {@render vec(part, 'Rotation', 'rotation', transform.rotation)}
         {@render vec(part, 'Scale', 'scale', transform.scale)}
         <div class="flex items-center gap-1">
-          <span class="label w-16 shrink-0">Uniform</span>
+          <span class="label w-20 shrink-0 whitespace-nowrap">Uniform</span>
           <input
             type="number"
             step="any"
@@ -205,9 +205,9 @@
       {/if}
 
       <div class="grid grid-cols-3 gap-1">
-        <button type="button" onclick={() => store.archive && builder.duplicate(part.id, store.archive)} class="btn btn-sm">Duplicate</button>
-        <button type="button" onclick={() => builder.resetTransform(part.id)} class="btn btn-sm">Reset</button>
-        <button type="button" onclick={() => builder.removeWithConfirm(part.id)} class="btn btn-sm text-red-400">Remove</button>
+        <button type="button" onclick={() => store.archive && builder.duplicate(part.id, store.archive)} class="btn btn-sm px-2">Duplicate</button>
+        <button type="button" onclick={() => builder.resetTransform(part.id)} class="btn btn-sm px-2">Reset</button>
+        <button type="button" onclick={() => builder.removeWithConfirm(part.id)} class="btn btn-sm px-2 text-bad">Remove</button>
       </div>
     </section>
   {/if}

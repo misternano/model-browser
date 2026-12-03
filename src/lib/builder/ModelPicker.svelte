@@ -35,21 +35,21 @@
 </script>
 
 <div class="flex h-full flex-col">
-  <div class="space-y-1.5 pb-3">
+  <div class="space-y-2 pb-3">
     <input
       bind:value={query}
       type="text"
       spellcheck="false"
       placeholder="Search models"
-      class="field w-full"
+      class="field field-sm w-full"
     />
     {#if target}
-      <label class="flex items-center gap-1">
-        <span class="label w-16 shrink-0">Attach to</span>
+      <label class="grid gap-1.5">
+        <span class="label">Attach new parts to</span>
         <select
           value={target.id}
           onchange={(e) => (targetId = +e.currentTarget.value)}
-          class="field field-sm min-w-0 flex-1"
+          class="field field-sm w-full min-w-0"
         >
           {#each tree as { part, depth } (part.id)}
             <option value={part.id}>{'\u00a0\u00a0'.repeat(depth)}{part.entry.name}</option>
@@ -57,10 +57,10 @@
         </select>
       </label>
     {:else}
-      <p class="label px-0.5">Click or drag a model to use it as the base.</p>
+      <p class="note px-0.5">Click or drag a model to use it as the base.</p>
     {/if}
   </div>
-  <div class="panel min-h-0 flex-1 overflow-y-auto p-1">
+  <div class="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
     {#each results as { entry, positions } (entry.id)}
       <button
         type="button"
@@ -69,17 +69,17 @@
         draggable="true"
         ondragstart={(e) => startEntryDrag(e, entry)}
         ondragend={endEntryDrag}
-        class="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-zinc-900 disabled:opacity-50"
+        class="group flex w-full cursor-grab items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition-colors duration-200 hover:bg-surface-2 disabled:opacity-50"
         title={entry.path}
       >
-        <span class="size-9 shrink-0 overflow-hidden rounded bg-zinc-900"><Thumbnail {entry} compact /></span>
+        <span class="size-9 shrink-0 overflow-hidden rounded-md border border-line bg-field"><Thumbnail {entry} compact /></span>
         <span class="min-w-0">
-          <span class="block truncate text-sm text-zinc-200"><Highlight text={entry.name} {positions} offset={entry.nameStart} /></span>
-          <span class="label block truncate">{entry.dir || '/'}</span>
+          <span class="block truncate text-[0.8125rem] font-medium group-hover:text-accent"><Highlight text={entry.name} {positions} offset={entry.nameStart} /></span>
+          <span class="hint block truncate">{entry.dir || '/'}</span>
         </span>
       </button>
     {:else}
-      <p class="p-2 text-sm text-zinc-500">No models found.</p>
+      <p class="py-8 text-center text-sm text-faint">No models found</p>
     {/each}
   </div>
 </div>

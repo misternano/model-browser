@@ -10,10 +10,10 @@
 </script>
 
 {#snippet heading(label: string, active: boolean, reset: () => void)}
-  <h3 class="label mb-1.5 flex items-center justify-between px-2">
+  <h3 class="label mb-1.5 flex h-6 items-center justify-between px-2">
     {label}
     {#if active}
-      <button type="button" class="text-zinc-400 hover:text-zinc-100" onclick={reset}>Reset</button>
+      <button type="button" class="text-[0.75rem] font-normal tracking-normal text-faint normal-case hover:text-fg" onclick={reset}>Reset</button>
     {/if}
   </h3>
 {/snippet}
@@ -23,16 +23,14 @@
     type="button"
     {onclick}
     {title}
-    class="flex h-8 w-full items-center rounded-lg px-2 text-sm transition-colors {active
-      ? 'bg-zinc-800 text-zinc-100'
-      : 'text-zinc-400 hover:text-zinc-100'}"
+    class="row {active ? 'row-on' : ''}"
   >
     <span class="truncate">{label}</span>
-    <span class="label ml-auto pl-2 tabular-nums">{count.toLocaleString()}</span>
+    <span class="hint ml-auto pl-2 tabular-nums">{count.toLocaleString()}</span>
   </button>
 {/snippet}
 
-<div class="space-y-6">
+<div class="space-y-5 p-1">
   <section>
     {@render heading('Type', store.kinds.size > 0, () => store.kinds.clear())}
     {@render item('All files', total, store.kinds.size === 0, () => store.kinds.clear())}
@@ -58,15 +56,15 @@
           <button
             type="button"
             onclick={() => store.toggleExt(ext)}
-            class="h-7 rounded-lg border px-2 font-mono text-xs transition-colors {store.exts.has(ext)
-              ? 'border-zinc-400 bg-zinc-900 text-zinc-100'
-              : 'border-zinc-800 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200'}"
+            class="h-6 rounded-full border px-2 font-mono text-[0.6875rem] transition-colors duration-200 {store.exts.has(ext)
+              ? 'border-accent text-accent'
+              : 'border-line-strong text-muted hover:border-white/30 hover:text-fg'}"
           >
-            {ext === '(none)' ? ext : `.${ext}`} <span class="text-zinc-500">{count}</span>
+            {ext === '(none)' ? ext : `.${ext}`} <span class="opacity-60">{count}</span>
           </button>
         {/each}
         {#if store.extCounts.length > 14}
-          <button type="button" onclick={() => (showAllExts = !showAllExts)} class="h-7 px-1.5 text-xs text-zinc-500 hover:text-zinc-300">
+          <button type="button" onclick={() => (showAllExts = !showAllExts)} class="text-btn h-6 py-0 text-xs">
             {showAllExts ? 'Less' : `+${store.extCounts.length - 14} more`}
           </button>
         {/if}
@@ -81,6 +79,6 @@
   </section>
 
   {#if store.hasFilters}
-    <button type="button" onclick={() => store.clearFilters()} class="btn w-full">Clear all filters</button>
+    <button type="button" onclick={() => store.clearFilters()} class="btn btn-sm w-full">Clear all filters</button>
   {/if}
 </div>

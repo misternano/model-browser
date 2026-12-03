@@ -163,7 +163,7 @@
     // Round to a "nice" size so cells have sensible dimensions
     const step = 10 ** Math.floor(Math.log10(span / 10 || 1));
     const total = Math.ceil(span / step / 2) * 2 * step;
-    grid = new THREE.GridHelper(total, Math.round(total / step), 0x52525b, 0x27272a);
+    grid = new THREE.GridHelper(total, Math.round(total / step), 0x4a4744, 0x262422);
     const mat = grid.material as THREE.Material;
     mat.transparent = true;
     mat.opacity = 0.6;
@@ -208,7 +208,7 @@
 
   $effect(() => {
     if (!mounted) return;
-    (grid?.material as THREE.LineBasicMaterial | undefined)?.color?.set(bg === 'light' ? 0xa1a1aa : 0x52525b);
+    (grid?.material as THREE.LineBasicMaterial | undefined)?.color?.set(bg === 'light' ? 0xa8a29e : 0x4a4744);
   });
 
   function screenshot() {
@@ -225,15 +225,15 @@
 
 </script>
 
-<div bind:this={container} class="relative h-full w-full overflow-hidden {bg === 'dark' ? 'bg-zinc-950' : 'bg-zinc-200'}">
+<div bind:this={container} class="relative h-full w-full overflow-hidden {bg === 'dark' ? 'bg-field' : 'bg-stone-200'}">
   <canvas bind:this={canvas} class="block h-full w-full cursor-grab outline-none active:cursor-grabbing"></canvas>
 
   {#if status === 'loading'}
-    <p class="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-zinc-500">Loading…</p>
+    <p class="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-faint">Loading…</p>
   {:else if status === 'error'}
     <div class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center text-sm">
-      <p class="text-zinc-200">Couldn't load this model.</p>
-      <p class="mt-1 max-w-md text-xs break-words text-zinc-500">{error}</p>
+      <p class="font-semibold">Couldn't load this model.</p>
+      <p class="mt-1 max-w-md text-xs break-words text-faint">{error}</p>
     </div>
   {/if}
 
@@ -241,7 +241,7 @@
     <button
       type="button"
       {onclick}
-      class="seg-btn {active ? 'seg-on' : ''}"
+      class="seg-btn h-8 {active ? 'seg-on' : ''}"
     >
       {label}
     </button>
@@ -260,10 +260,10 @@
             <option value={i}>{clip.name || `Animation ${i + 1}`}</option>
           {/each}
         </select>
-        <div class="h-1 w-24 bg-zinc-800">
-          <div class="h-full bg-zinc-400" style="width: {progress * 100}%"></div>
+        <div class="h-[3px] w-24 overflow-hidden rounded-full bg-line">
+          <div class="h-full bg-accent" style="width: {progress * 100}%"></div>
         </div>
-        <span class="label tabular-nums">{clips[clipIndex]?.duration.toFixed(1)}s</span>
+        <span class="hint tabular-nums">{clips[clipIndex]?.duration.toFixed(1)}s</span>
       </div>
     {/if}
     <div class="overlay-bar">

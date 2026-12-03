@@ -11,16 +11,16 @@
   {@const open = store.expanded.has(child.path)}
   {@const active = store.folder === child.path}
   <div
-    class="flex h-8 items-center rounded-lg pr-2 text-sm transition-colors {active ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-100'}"
+    class="row pl-0 {active ? 'row-on' : ''}"
     style="padding-left: {depth * 12}px"
   >
     <button
       type="button"
-      class="flex size-6 shrink-0 items-center justify-center text-zinc-500 hover:text-zinc-200 {child.children.length ? '' : 'invisible'}"
+      class="flex size-6 shrink-0 items-center justify-center text-faint hover:text-fg {child.children.length ? '' : 'invisible'}"
       onclick={() => store.toggleExpanded(child.path)}
       aria-label={open ? 'Collapse' : 'Expand'}
     >
-      <ChevronRight class="size-3.5 {open ? 'rotate-90' : ''}" />
+      <ChevronRight class="size-3.5 transition-transform duration-200 {open ? 'rotate-90' : ''}" />
     </button>
     <button
       type="button"
@@ -29,7 +29,7 @@
       title={child.path}
     >
       <span class="truncate">{child.name}</span>
-      <span class="label ml-auto shrink-0 pl-2 tabular-nums">{child.totalCount}</span>
+      <span class="hint ml-auto shrink-0 pl-2 tabular-nums">{child.totalCount}</span>
     </button>
   </div>
   {#if open && child.children.length}

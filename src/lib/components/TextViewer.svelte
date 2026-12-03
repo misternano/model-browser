@@ -34,12 +34,12 @@
 
 <div class="relative h-full w-full overflow-auto">
   {#if text === null}
-    <p class="p-5 text-sm text-zinc-500">Loading…</p>
+    <p class="p-5 text-sm text-faint">Loading…</p>
   {:else}
     <button
       type="button"
       onclick={() => (wrap = !wrap)}
-      class="btn btn-sm sticky top-3 left-full z-10 mr-3 bg-zinc-950 {wrap ? 'border-zinc-400 text-zinc-100' : ''}"
+      class="btn btn-sm sticky top-3 left-full z-10 mr-3 {wrap ? 'border-accent text-accent' : ''}"
     >
       Wrap
     </button>
@@ -47,14 +47,14 @@
       <tbody>
         {#each lines as line, i (i)}
           <tr>
-            <td class="w-px py-0 pr-4 pl-4 text-right align-top text-zinc-600 select-none">{i + 1}</td>
-            <td class="py-0 pr-6 text-zinc-300 {wrap ? 'break-all whitespace-pre-wrap' : 'whitespace-pre'}">{line || ' '}</td>
+            <td class="w-px py-0 pr-4 pl-4 text-right align-top text-faint/70 select-none">{i + 1}</td>
+            <td class="py-0 pr-6 text-fg/90 {wrap ? 'break-all whitespace-pre-wrap' : 'whitespace-pre'}">{line || ' '}</td>
           </tr>
         {/each}
       </tbody>
     </table>
     {#if truncated}
-      <p class="px-4 py-3 text-xs text-zinc-500">Showing the first 512 KB.</p>
+      <p class="px-4 py-3 text-xs text-faint">Showing the first 512 KB.</p>
     {/if}
   {/if}
 </div>

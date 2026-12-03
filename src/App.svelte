@@ -12,7 +12,7 @@
   import BuilderView from './lib/builder/BuilderView.svelte';
 
   let searchInput = $state<HTMLInputElement>();
-  let resultsTop = $state<HTMLDivElement>();
+  let scroller = $state<HTMLDivElement>();
   let zipDragDepth = $state(0);
   let overBuilderDrop = $state(false);
 
@@ -31,12 +31,10 @@
   // When the results change while scrolled down, jump back to the top of them
   $effect(() => {
     void store.results;
-    if (!resultsTop) return;
-    const y = resultsTop.getBoundingClientRect().top + window.scrollY - 120;
-    if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y) });
+    if (scroller && scroller.scrollTop > 0) scroller.scrollTop = 0;
   });
 
-  // The page scrolls as a whole; freeze it behind the preview and builder
+  // On small screens the page scrolls as a whole; freeze it behind the preview and builder
   $effect(() => {
     document.documentElement.style.overflow = store.selected || builder.open ? 'hidden' : '';
   });
@@ -74,28 +72,28 @@
 />
 
 {#if !store.archive}
-  <main class="h-full overflow-y-auto">
-    <DropZone />
-  </main>
+  <DropZone />
 {:else}
-  <div class="page py-10">
+  <!-- Hidden (but kept, so scroll and filters survive) while the builder is open -->
+  <div class="page flex flex-col gap-8 py-8 sm:py-12 md:h-full {builder.open ? 'invisible' : ''}" inert={builder.open}>
     <Header />
 
     {#if store.error}
-      <div class="error-box mt-6 flex items-center gap-2">
+      <div class="error-box -mt-2 flex items-center gap-2">
         <span class="flex-1">{store.error}</span>
-        <button type="button" onclick={() => (store.error = null)} class="text-red-400 hover:text-red-200" title="Dismiss"><X class="size-4" /></button>
+        <button type="button" onclick={() => (store.error = null)} class="icon-btn size-6 text-bad hover:text-fg" title="Dismiss"><X class="size-4" /></button>
       </div>
     {/if}
 
-    <div class="mt-8 grid items-start gap-8 md:grid-cols-[13rem_minmax(0,1fr)]">
-      <aside class="hidden md:sticky md:top-4 md:block md:max-h-[calc(100vh-2rem)] md:overflow-y-auto md:pb-4">
+    <div class="grid gap-6 md:min-h-0 md:flex-1 md:grid-cols-[14rem_minmax(0,1fr)]">
+      <aside class="card hidden min-h-0 overflow-y-auto p-2 md:block">
         <Sidebar />
       </aside>
-      <main class="min-w-0">
+      <main class="flex min-h-0 min-w-0 flex-col gap-4">
         <Toolbar bind:searchInput />
-        <div bind:this={resultsTop}></div>
-        <FileGrid />
+        <div bind:this={scroller} class="-m-1 min-h-0 flex-1 p-1 md:overflow-y-auto">
+          <FileGrid />
+        </div>
       </main>
     </div>
   </div>
@@ -112,23 +110,28 @@
         }}
         ondragleave={() => (overBuilderDrop = false)}
         ondrop={addDroppedToBuilder}
-        class="drop-box mx-auto max-w-xl bg-zinc-950 px-6 py-8 text-center {overBuilderDrop ? 'drop-box-active' : ''}"
+        class="drop-box mx-auto grid max-w-xl place-items-center gap-1 px-5 py-8 text-center {overBuilderDrop ? 'drop-box-active' : ''}"
       >
-        <span class="text-zinc-200">Drop here to add {drag.entry.name} to the builder</span>
+        <strong class="font-semibold">Drop to add to the builder</strong>
+        <span class="text-[0.8125rem] text-faint">{drag.entry.name}</span>
       </div>
     </div>
   {/if}
 
   {#if store.loading}
-    <div class="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-950/90 px-6">
-      <div class="drop-box w-full max-w-xl px-6 py-12 text-center text-zinc-300">Reading {store.loading}…</div>
+    <div class="fixed inset-0 z-[60] flex items-center justify-center bg-ink/85 px-5">
+      <div class="drop-box grid w-full max-w-xl place-items-center gap-1 px-5 py-11 text-center">
+        <strong class="font-semibold">Reading {store.loading}…</strong>
+        <span class="text-[0.8125rem] text-faint">Only the zip's index is read; files are extracted as you open them</span>
+      </div>
     </div>
   {/if}
 
   {#if zipDragDepth > 0}
-    <div class="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/90 px-6">
-      <div class="drop-box drop-box-active w-full max-w-xl px-6 py-12 text-center">
-        <span class="text-zinc-200">Drop the .zip</span><span class="text-zinc-500"> to open it instead</span>
+    <div class="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-ink/85 px-5">
+      <div class="drop-box drop-box-active grid w-full max-w-xl place-items-center gap-1 px-5 py-11 text-center">
+        <strong class="font-semibold">Drop the .zip to open it</strong>
+        <span class="text-[0.8125rem] text-faint">It replaces {store.archive.name}</span>
       </div>
     </div>
   {/if}

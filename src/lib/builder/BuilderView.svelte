@@ -19,7 +19,7 @@
     const base = builder.base;
     if (!base) return 'Pick or drop a base model to start, then add parts to it.';
     const n = builder.parts.length - 1;
-    return `${base.entry.name} with ${n} part${n === 1 ? '' : 's'} attached`;
+    return `${n} part${n === 1 ? '' : 's'} attached`;
   });
 
   async function exportGLB() {
@@ -54,15 +54,21 @@
 
 <svelte:window {onkeydown} />
 
-<div class="fixed inset-0 z-40 overflow-y-auto bg-zinc-950">
-  <div class="page flex h-full min-h-[40rem] flex-col py-10">
-    <header class="flex flex-wrap items-end justify-between gap-4">
+<div class="fixed inset-0 z-40 overflow-y-auto">
+  <div class="page flex h-full min-h-[42rem] flex-col gap-8 py-8 sm:py-12">
+    <header class="flex items-center justify-between gap-4">
+      <span class="brand">model browser</span>
+      <button type="button" class="text-btn" onclick={() => (builder.open = false)} title="Esc">Back to files</button>
+    </header>
+
+    <section class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div class="min-w-0">
-        <h1 class="page-title">Builder</h1>
-        <p class="page-desc mt-1 truncate">{description}</p>
+        <p class="eyebrow">Builder</p>
+        <h1 class="title truncate pb-0.5">{builder.base?.entry.name ?? 'New build'}</h1>
+        <p class="meta truncate">{description}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <div class="seg">
+        <div class="seg seg-sm">
           {#each modes as m (m.mode)}
             <button
               type="button"
@@ -74,34 +80,33 @@
             </button>
           {/each}
         </div>
-        <button type="button" class="btn" onclick={() => viewport?.frameAll()} title="Frame all (F)">Frame</button>
-        <button type="button" class="btn" onclick={exportGLB} disabled={!builder.parts.length || exporting}>
+        <button type="button" class="btn btn-sm" onclick={() => viewport?.frameAll()} title="Frame all (F)">Frame</button>
+        <button type="button" class="text-btn" onclick={() => builder.clear()} disabled={!builder.parts.length}>Clear</button>
+        <button type="button" class="btn btn-sm btn-accent" onclick={exportGLB} disabled={!builder.parts.length || exporting}>
           {exporting ? 'Exporting…' : 'Export .glb'}
         </button>
-        <button type="button" class="btn-quiet" onclick={() => builder.clear()} disabled={!builder.parts.length}>Clear</button>
-        <button type="button" class="btn" onclick={() => (builder.open = false)} title="Esc">Back to files</button>
       </div>
-    </header>
+    </section>
 
     {#if builder.error}
-      <p class="error-box mt-6">{builder.error}</p>
+      <p class="error-box -mt-2">{builder.error}</p>
     {/if}
 
-    <div class="mt-8 grid min-h-0 flex-1 grid-cols-[15rem_minmax(0,1fr)_15rem] gap-6">
-      <aside class="min-h-0 overflow-y-auto">
+    <div class="grid min-h-0 flex-1 grid-cols-[16rem_minmax(0,1fr)_16rem] gap-6">
+      <aside class="card min-h-0 overflow-y-auto p-3">
         <PartPanel />
       </aside>
       <main class="min-h-0 min-w-0">
         <BuilderViewport bind:this={viewport} />
       </main>
-      <aside class="min-h-0">
+      <aside class="card min-h-0 p-3">
         {#if store.archive}<ModelPicker />{/if}
       </aside>
     </div>
 
-    <p class="note mt-6">
+    <footer class="-mt-2 text-xs text-faint">
       Click a part to select it · drag a model onto a part to attach it to the nearest bone · W/E/R move, rotate, scale · F frames ·
       Delete removes{builder.busy ? ' · Loading…' : ''}
-    </p>
+    </footer>
   </div>
 </div>
