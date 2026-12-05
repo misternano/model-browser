@@ -2,7 +2,7 @@
 
 Browse the contents of a `.zip` full of 3D models, textures and other assets — entirely in the browser (nothing is uploaded).
 
-A deliberately plain UI built with Svelte 5, Tailwind CSS v4, Lucide (control icons only) and three.js.
+Built with Svelte, Tailwind CSS, Lucide, and three.js.
 
 ## Features
 
